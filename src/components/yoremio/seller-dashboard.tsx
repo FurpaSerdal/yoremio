@@ -276,7 +276,7 @@ export function SellerDashboard({
               <TrustDial score={trustScore} />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-lg font-black text-brand-brown sm:text-xl">
+                  <h2 className="truncate text-lg font-bold text-brand-brown sm:text-xl">
                     {profile?.magazaAdi ?? "Mağazan"}
                   </h2>
                   {profile?.dogrulanmisSatici ? (
@@ -319,7 +319,7 @@ export function SellerDashboard({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl font-extrabold"
+                className="rounded-xl font-semibold"
                 onClick={onCreateProduct}
               >
                 <Plus className="size-4" aria-hidden />
@@ -373,7 +373,7 @@ export function SellerDashboard({
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Mağaza Ortalama Puanı
                       </p>
-                      <p className="mt-2 text-2xl font-black text-amber-600 tabular-nums">
+                      <p className="mt-2 text-2xl font-bold text-amber-600 tabular-nums">
                         {sellerStats.averageRating.toFixed(1)} ★
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -384,7 +384,7 @@ export function SellerDashboard({
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Takipçi & Favori
                       </p>
-                      <p className="mt-2 text-2xl font-black text-primary tabular-nums">
+                      <p className="mt-2 text-2xl font-bold text-primary tabular-nums">
                         {sellerStats.followerCount ?? 0} takipçi
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -395,7 +395,7 @@ export function SellerDashboard({
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Yanıt Hızı & Eşleşmeler
                       </p>
-                      <p className="mt-2 text-2xl font-black text-brand-brown tabular-nums">
+                      <p className="mt-2 text-2xl font-bold text-brand-brown tabular-nums">
                         {sellerStats.averageResponseMinutes != null
                           ? `${Math.round(sellerStats.averageResponseMinutes)} dk`
                           : "—"}
@@ -409,7 +409,7 @@ export function SellerDashboard({
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Teklif Dönüşüm Özeti
                       </p>
-                      <p className="mt-2 text-2xl font-black text-brand-brown tabular-nums">
+                      <p className="mt-2 text-2xl font-bold text-brand-brown tabular-nums">
                         {sellerStats.acceptedOffers} Kabul / {sellerStats.rejectedOffers} Red
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -420,7 +420,7 @@ export function SellerDashboard({
 
                   {(sellerStats.actionSuggestions?.length ?? 0) > 0 ? (
                     <Card className="rounded-xl border-amber-200 bg-amber-50/60 p-4">
-                      <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-900">
                         <Sparkles className="size-3.5" aria-hidden />
                         Önerilen Aksiyonlar
                       </p>
@@ -471,7 +471,7 @@ export function SellerDashboard({
                       type="button"
                       onClick={() => setDemandStatusFilter(chip.id)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                        "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition",
                         demandStatusFilter === chip.id
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -551,7 +551,7 @@ export function SellerDashboard({
                         <Button
                           type="button"
                           size="sm"
-                          className="h-8 rounded-lg text-xs font-extrabold"
+                          className="h-8 rounded-lg text-xs font-semibold"
                           onClick={() => onInspectDemand(demand.id)}
                         >
                           {demand.teklifler?.length ? "Teklifi Gör / Güncelle" : "Teklif Ver"}
@@ -583,7 +583,7 @@ export function SellerDashboard({
                           <Badge variant="green">Eşleşme %{demand.eslesmeSkoru}</Badge>
                         ) : null}
                       </div>
-                      <h3 className="mt-2 text-sm font-black text-brand-brown">
+                      <h3 className="mt-2 text-sm font-bold text-brand-brown">
                         {demandTitle(demand)}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -611,7 +611,7 @@ export function SellerDashboard({
                       <Button
                         type="button"
                         size="sm"
-                        className="h-8 rounded-lg text-xs font-extrabold"
+                        className="h-8 rounded-lg text-xs font-semibold"
                         onClick={() => onInspectDemand(demand.id)}
                       >
                         Teklif Gönder
@@ -646,7 +646,7 @@ export function SellerDashboard({
                       type="button"
                       onClick={() => setInventoryFilter(chip.id)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                        "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition",
                         inventoryFilter === chip.id
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -729,7 +729,7 @@ export function SellerDashboard({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <h3 className="truncate text-sm font-black text-brand-brown">
+                              <h3 className="truncate text-sm font-bold text-brand-brown">
                                 {product.adi}
                               </h3>
                               <Badge variant={active ? "green" : "outline"} className="text-[10px]">
@@ -742,7 +742,7 @@ export function SellerDashboard({
                                 {product.stokMiktari ?? 0}
                               </strong>
                             </p>
-                            <p className="mt-1 text-base font-black text-primary tabular-nums">
+                            <p className="mt-1 text-base font-bold text-primary tabular-nums">
                               {formatPrice(product.fiyat)}
                             </p>
                           </div>
@@ -994,7 +994,7 @@ export function SellerProductScreen({
     categories.find((c) => c.id === Number(kategoriId))?.adi ?? "Kategori";
 
   return (
-    <main className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[1160px] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onBack} className="bg-white">
@@ -1169,7 +1169,7 @@ export function SellerProductScreen({
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-primary/40 bg-emerald-50/40 p-4 text-center transition hover:bg-emerald-50">
                   <ImagePlus className="size-6 text-primary" aria-hidden />
-                  <span className="mt-1.5 text-xs font-black text-brand-brown">
+                  <span className="mt-1.5 text-xs font-bold text-brand-brown">
                     Ürün Görselleri Seç
                   </span>
                   <span className="mt-0.5 text-[11px] text-muted-foreground">
@@ -1186,7 +1186,7 @@ export function SellerProductScreen({
 
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-[#f9fbf8] p-4 text-center transition hover:bg-muted/60">
                   <Film className="size-6 text-primary" aria-hidden />
-                  <span className="mt-1.5 text-xs font-black text-brand-brown">
+                  <span className="mt-1.5 text-xs font-bold text-brand-brown">
                     Tanıtım Videosu Ekle
                   </span>
                   <span className="mt-0.5 text-[11px] text-muted-foreground">
@@ -1205,7 +1205,7 @@ export function SellerProductScreen({
               {/* Pending File Previews */}
               {(previewUrls.length > 0 || videolar.length > 0) ? (
                 <div className="space-y-2 rounded-xl border border-border bg-[#f9fbf8] p-3">
-                  <p className="text-xs font-black text-brand-brown">
+                  <p className="text-xs font-bold text-brand-brown">
                     Yüklenecek Medyalar ({previewUrls.length} görsel, {videolar.length} video)
                   </p>
                   {previewUrls.length > 0 ? (
@@ -1234,7 +1234,7 @@ export function SellerProductScreen({
               ((editingProduct.resimler?.length ?? 0) > 0 ||
                 (editingProduct.videolar?.length ?? 0) > 0) ? (
                 <div className="space-y-3 rounded-xl border border-border p-3.5">
-                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Mevcut Yüklü Medyalar
                   </p>
                   <div className="flex flex-wrap gap-2.5">
@@ -1285,7 +1285,7 @@ export function SellerProductScreen({
                 <Button type="button" variant="outline" onClick={onBack}>
                   Vazgeç
                 </Button>
-                <Button type="submit" size="lg" className="rounded-xl font-extrabold" disabled={saving}>
+                <Button type="submit" size="lg" className="rounded-xl font-semibold" disabled={saving}>
                   {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
                   {saving ? "Kaydediliyor..." : editingProduct ? "Değişiklikleri Kaydet" : "Ürünü Yayınla"}
                 </Button>
@@ -1296,7 +1296,7 @@ export function SellerProductScreen({
           {/* Live Vitrin Card Preview */}
           <div className="space-y-4">
             <Card className="overflow-hidden rounded-2xl border-border bg-white p-4">
-              <p className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Canlı Vitrin Önizlemesi
               </p>
               <div className="overflow-hidden rounded-2xl border border-border">
@@ -1322,14 +1322,14 @@ export function SellerProductScreen({
                   </Badge>
                 </div>
                 <div className="p-4">
-                  <h3 className="text-base font-black text-brand-brown">
+                  <h3 className="text-base font-bold text-brand-brown">
                     {adi.trim() || "Ürün Başlığı"}
                   </h3>
                   <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                     {aciklama.trim() || "Ürün açıklaman burada görünecek."}
                   </p>
                   <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
-                    <span className="text-lg font-black text-primary tabular-nums">
+                    <span className="text-lg font-bold text-primary tabular-nums">
                       {formatPrice(Number(fiyat) || 0)}
                     </span>
                     <span className="text-xs font-bold text-muted-foreground">
@@ -1418,7 +1418,7 @@ export function SellerProfileScreen({
   const activeCoverSrc = coverPreview || (profile?.kapakResimUrl ? mediaImageSrc(profile.kapakResimUrl) : null);
 
   return (
-    <main className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[980px] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onBack} className="bg-white">
@@ -1452,7 +1452,7 @@ export function SellerProfileScreen({
               </div>
             ) : null}
             <TrustDial score={trustScore ?? 0} large />
-            <h2 className="mt-4 text-lg font-black text-brand-brown">
+            <h2 className="mt-4 text-lg font-bold text-brand-brown">
               {profile?.magazaAdi ?? "Üretici Mağazası"}
             </h2>
             <p className="mt-1 text-xs font-semibold text-muted-foreground">
@@ -1504,7 +1504,7 @@ export function SellerProfileScreen({
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border bg-[#f9fbf8] p-3">
                 <label
                   htmlFor="sp-cover"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs font-extrabold text-brand-brown shadow-xs transition hover:border-primary/40 hover:text-primary"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold text-brand-brown shadow-xs transition hover:border-primary/40 hover:text-primary"
                 >
                   <ImagePlus className="size-4 text-primary" aria-hidden />
                   {coverFile ? "Başka Kapak Seç" : "Kapak Fotoğrafı Yükle"}
@@ -1631,7 +1631,7 @@ function SellerBulkStockPanel({
   return (
     <div className="mb-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-black uppercase tracking-wider text-primary">
+        <p className="text-xs font-bold uppercase tracking-wider text-primary">
           Toplu Stok, Fiyat & Yeni Hasat Güncelleme
         </p>
         <Button
@@ -1788,7 +1788,7 @@ function SellerLogisticsSection({
             }}
             className="mb-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/40 p-4"
           >
-            <p className="text-xs font-black uppercase tracking-wider text-sky-900">
+            <p className="text-xs font-bold uppercase tracking-wider text-sky-900">
               Yeni Planlı Sevkiyat Duyur (Takipçilere Bildirim Gider)
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1889,7 +1889,7 @@ function SellerLogisticsSection({
                     </Badge>
                     {s.sogukZincirVarMi ? <Badge variant="green">Soğuk Zincir</Badge> : null}
                   </div>
-                  <p className="mt-1.5 text-sm font-black text-brand-brown">{s.baslik}</p>
+                  <p className="mt-1.5 text-sm font-bold text-brand-brown">{s.baslik}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     <CalendarClock className="mr-1 inline size-3.5" aria-hidden />
                     Sevk: {formatShortDate(s.gonderimTarihi)} · Son Talep: {formatShortDate(s.sonTalepTarihi)}
@@ -1934,7 +1934,7 @@ function SellerLogisticsSection({
             }}
             className="mb-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4"
           >
-            <p className="text-xs font-black uppercase tracking-wider text-primary">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">
               Yeni Ortak Alım Kampanyası Başlat
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -2045,13 +2045,13 @@ function SellerLogisticsSection({
                       {camp.toplamTalepMiktari} {camp.birim || "adet"} ({camp.mevcutKatilimci}/{camp.minimumKatilimci} kişi)
                     </span>
                   </div>
-                  <p className="text-sm font-black text-brand-brown">{camp.baslik}</p>
+                  <p className="text-sm font-bold text-brand-brown">{camp.baslik}</p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {camp.durum === "ONERI" && onApproveOrtakAlim ? (
                       <Button
                         type="button"
                         size="sm"
-                        className="h-7 rounded-lg text-xs font-extrabold"
+                        className="h-7 rounded-lg text-xs font-semibold"
                         onClick={() => onApproveOrtakAlim(camp.id)}
                       >
                         Üretici Olarak Onayla

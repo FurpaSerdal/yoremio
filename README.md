@@ -15,7 +15,7 @@ Tarayıcıda [http://localhost:3000](http://localhost:3000) adresini açın.
 Backend varsayılan adresi `.env.example` içinde:
 
 ```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5089
+NEXT_PUBLIC_API_BASE_URL=https://yoremio.onrender.com
 ```
 
 ## İçerik
@@ -35,3 +35,16 @@ npm run lint
 ```
 
 Logo ve ürün görselleri `public/` altında yerel asset olarak durur. Backend gerçek medya URL'leri relative döndüğünde `mediaUrl()` API base URL ile birleştirir.
+
+## Güncel arayüz ve tasarım
+
+Aktif arayüz bu Next.js projesidir (`Yoremio Arayüz`). Kardeş `yoremio` klasörü Angular ile hazırlanmış eski uygulamadır.
+
+Yeni görünüm; mevcut Yöremio logosunu ve yeşil rengini, sıcak açık zeminler, serif başlıklar, fotoğraflı kategoriler ve sade ürün kartlarıyla birleştirir. Ana sayfa, keşif, alıcı/satıcı/yönetici panelleri ve hesap ekranları ortak bileşenleri kullanır.
+
+- Şifre yenileme: giriş ekranındaki **Şifremi unuttum** bağlantısı; e-posta, altı haneli kod ve yeni şifre adımları. Güncel backend üzerindeki `/api/Auth/forgot-password` ve `/api/Auth/reset-password` uçlarını kullanır.
+- Demo hesap kısayolları yalnızca geliştirme ortamında gösterilir.
+- Ürün, üretici, yorum, stok ve güven bilgileri API verisinden gelir; pazarlama görselleri gerçek ürün kaydı olarak sunulmaz.
+- API sözleşmesinin güncel kopyası `API_DOCUMENTATION.md` dosyasındadır.
+
+Önemli: yerel `main`, `furpa/main` ile aynı geçmişi izler; `origin/main` daha eski bir noktadadır. Remote dalları kontrol etmeden eski kopyayı çekmeyin.

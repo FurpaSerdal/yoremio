@@ -23,7 +23,6 @@ import {
   EyeOff,
   Heart,
   Home,
-  LayoutDashboard,
   Leaf,
   Loader2,
   LockKeyhole,
@@ -112,165 +111,29 @@ export function PublicHeader({
   const accountLabel = authUser ? accountName(authUser, sellerProfile) : "Hesap";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-white/94 backdrop-blur-md">
-      <div className="mx-auto grid min-h-16 max-w-[1560px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 sm:min-h-[76px] sm:gap-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate("home")}
-            className="min-w-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-          >
-            <BrandLogo className="max-w-[155px] sm:max-w-none sm:min-w-[170px]" />
-          </button>
-        </div>
-
-        <div className="hidden min-w-0 items-center gap-6 lg:flex">
-          <nav className="flex shrink-0 items-center gap-6 text-sm font-extrabold">
-            <button
-              className={cn(
-                "transition-colors hover:text-primary",
-                activeScreen === "discover" ? "text-primary" : "text-foreground",
-              )}
-              type="button"
-              onClick={() => onNavigate("discover")}
-            >
-              Ürünler
-            </button>
-            <button
-              className="text-foreground transition-colors hover:text-primary"
-              type="button"
-              onClick={() => onNavigate("discover")}
-            >
-              Kategoriler
-            </button>
-            <button
-              className="text-foreground transition-colors hover:text-primary"
-              type="button"
-              onClick={() => {
-                if (activeScreen === "home") {
-                  document
-                    .getElementById("featured-sellers-section")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                } else {
-                  onNavigate("home");
-                }
-              }}
-            >
-              Satıcılar
-            </button>
-          </nav>
-          <form className="mx-auto w-full max-w-xl" onSubmit={handleSearch}>
-            <label className="relative block">
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Ürün, kategori, şehir veya üretici ara..."
-                className="h-11 rounded-full border-border/90 bg-[#f8faf7] pl-11 pr-20 text-sm shadow-inner focus-visible:bg-white"
-              />
-              {query.trim() ? (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="absolute right-12 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  aria-label="Aramayı temizle"
-                >
-                  <X className="size-3.5" />
-                </button>
-              ) : null}
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1/2 grid h-8 -translate-y-1/2 place-items-center rounded-full bg-primary px-3 text-xs font-bold text-white transition-[transform,background-color] duration-150 hover:bg-[#00592d] active:scale-95"
-              >
-                Ara
-              </button>
-            </label>
-          </form>
-        </div>
-
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2">
-          {authUser ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="hidden xl:inline-flex"
-              onClick={() => onNavigate(dashboardScreenFor(authUser))}
-            >
-              <LayoutDashboard className="size-4" aria-hidden />
-              {hasRole(authUser, "ADMIN")
-                ? "Admin Paneli"
-                : hasRole(authUser, "SATICI")
-                  ? "Satıcı Paneli"
-                  : "Alıcı Paneli"}
-            </Button>
-          ) : null}
-          <IconButton
-            label={accountLabel}
-            icon={UserRound}
-            onClick={() => onNavigate(dashboardScreenFor(authUser))}
-            className="hidden sm:grid"
-          />
-          <IconButton
-            className="hidden min-[400px]:grid"
-            label="Favoriler"
-            icon={Heart}
-            onClick={() => onNavigate(buyerScreenFor(authUser))}
-          />
-          {authUser ? (
-            <IconButton
-              className="hidden sm:grid"
-              label="Mesajlar"
-              icon={MessageCircle}
-              badge={unreadMessageCount}
-              onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer")}
-            />
-          ) : null}
-          <IconButton
-            label="Bildirimler"
-            icon={Bell}
-            badge={notificationUnreadCount}
-            onClick={() => onNavigate(authUser ? "states" : "login")}
-          />
-          {authUser ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              title="Çıkış yap"
-              aria-label="Çıkış yap"
-              className="hidden sm:inline-flex"
-              onClick={onLogout}
-            >
-              <LogOut aria-hidden />
-            </Button>
-          ) : (
-            <Button
-              variant="default"
-              size="sm"
-              className="rounded-full px-4"
-              onClick={() => onNavigate("login")}
-            >
-              Giriş yap
-            </Button>
-          )}
+    <header className="sticky top-0 z-40 border-b border-border bg-background/96 backdrop-blur-md">
+      <div className="border-b border-primary/10 bg-[#edf1e5]">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-5 py-2 text-[10px] font-semibold text-primary sm:px-8 sm:text-[11px]">
+          <span className="inline-flex items-center gap-2"><Leaf className="size-3.5" aria-hidden /> Yöresinden gelen güzellikler, doğrudan üreticisinden.</span>
+          <button type="button" className="hidden shrink-0 underline-offset-4 hover:underline sm:block" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button>
         </div>
       </div>
-
-      <form className="border-t border-border/70 px-3 py-2.5 sm:px-6 lg:hidden" onSubmit={handleSearch}>
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ürün, kategori veya satıcı ara..."
-            className="h-10 rounded-full bg-[#f8faf7] pl-10 pr-16 text-sm"
-          />
-          <button
-            type="submit"
-            className="absolute right-1.5 top-1/2 h-7 -translate-y-1/2 rounded-full bg-primary px-3 text-xs font-bold text-white transition-[transform,background-color] duration-150 hover:bg-[#00592d] active:scale-95"
-          >
-            Ara
-          </button>
-        </label>
+      <div className="mx-auto flex min-h-[78px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:gap-6 sm:px-8 lg:min-h-[90px]">
+        <button type="button" onClick={() => onNavigate("home")} aria-label="Yöremio ana sayfa" className="min-w-0 shrink-0 text-left"><BrandLogo compact /></button>
+        <nav aria-label="Ana menü" className="hidden items-center gap-4 text-[13px] font-semibold lg:flex xl:gap-6">
+          <button type="button" aria-current={activeScreen === "discover" ? "page" : undefined} className={cn("whitespace-nowrap py-2 transition-colors hover:text-primary", activeScreen === "discover" && "text-primary")} onClick={() => onNavigate("discover")}>Ürünleri keşfet</button>
+          <button type="button" className="hidden whitespace-nowrap py-2 hover:text-primary xl:block" onClick={() => { if (activeScreen === "home") document.getElementById("featured-sellers-section")?.scrollIntoView({ behavior: "smooth" }); else onNavigate("home"); }}>Üreticilerimiz</button>
+        </nav>
+        <form role="search" onSubmit={handleSearch} className="hidden min-w-0 max-w-[380px] flex-1 lg:block">
+          <label className="relative block"><span className="sr-only">Ürün, yöre veya üretici ara</span><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-11 border-border bg-white pl-10 pr-11 text-xs" /><button type="submit" className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg text-primary hover:bg-secondary" aria-label="Ara"><Search className="size-4" aria-hidden /></button></label>
+        </form>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <IconButton label="Favorilerim" icon={Heart} onClick={() => onNavigate(buyerScreenFor(authUser))} className="hidden sm:grid" />
+          {authUser ? <><IconButton label="Bildirimlerim" icon={Bell} badge={notificationUnreadCount} onClick={() => onNavigate("states")} /><IconButton label="Mesajlarım" icon={MessageCircle} badge={unreadMessageCount} onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer")} className="hidden sm:grid" /><Button size="sm" variant="secondary" className="max-w-36" onClick={() => onNavigate(dashboardScreenFor(authUser))}><UserRound aria-hidden /><span className="truncate">{accountLabel}</span></Button><IconButton label="Çıkış yap" icon={LogOut} onClick={onLogout} className="hidden xl:grid" /></> : <><Button variant="ghost" size="sm" onClick={() => onNavigate("login")}>Giriş yap</Button><Button size="sm" onClick={() => onNavigate("buyer-register")} className="hidden sm:inline-flex">Aramıza katıl</Button></>}
+        </div>
+      </div>
+      <form role="search" onSubmit={handleSearch} className="mx-auto max-w-[1320px] px-5 pb-3 sm:px-8 lg:hidden">
+        <label className="relative block"><span className="sr-only">Ürün, yöre veya üretici ara</span><Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-10 bg-white pl-10 pr-12 text-sm" /><button type="submit" aria-label="Ara" className="absolute right-1 top-1 grid size-8 place-items-center rounded-lg bg-secondary text-primary"><Search className="size-4" aria-hidden /></button></label>
       </form>
     </header>
   );
@@ -363,7 +226,7 @@ export function MobileBottomNav({
               <span className="relative">
                 <Icon className={cn("size-5", item.active && "stroke-[2.4]")} aria-hidden />
                 {item.badge ? (
-                  <span className="absolute -right-2 -top-1 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-black text-white">
+                  <span className="absolute -right-2 -top-1 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
                     {item.badge > 9 ? "9+" : item.badge}
                   </span>
                 ) : null}
@@ -398,7 +261,7 @@ export function PromiseBar() {
               <Icon className="size-5" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-black text-brand-brown">{item.title}</span>
+              <span className="block text-sm font-bold text-brand-brown">{item.title}</span>
               <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{item.text}</span>
             </span>
           </div>
@@ -408,77 +271,15 @@ export function PromiseBar() {
   );
 }
 
-export function SiteFooter({
-  onNavigate,
-  authUser,
-}: {
-  onNavigate: (screen: Screen) => void;
-  authUser: AuthState | null;
-}) {
+export function SiteFooter({ onNavigate, authUser }: { onNavigate: (screen: Screen) => void; authUser: AuthState | null; }) {
   return (
-    <footer className="mt-12 border-t border-border bg-white pb-20 lg:pb-10">
-      <div className="mx-auto grid max-w-[1520px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
-        <div className="space-y-3 md:col-span-2">
-          <BrandLogo />
-          <p className="max-w-md text-sm leading-6 text-muted-foreground">
-            Yöremio, yerel üretici ve satıcıları alıcılarla doğrudan buluşturan güven odaklı
-            talep-teklif pazaryeridir. Ödeme ve kargo adımı olmadan şeffaf anlaşma ve canlı iletişim sunar.
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">
-            Keşfet
-          </p>
-          <ul className="mt-3 space-y-2 text-sm font-semibold">
-            <li>
-              <button type="button" onClick={() => onNavigate("home")} className="hover:text-primary">
-                Ana sayfa
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onNavigate("discover")} className="hover:text-primary">
-                Ürün keşfi ve filtreleme
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onNavigate("seller-register")} className="hover:text-primary">
-                Üretici olarak katıl
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">
-            Hesap & Destek
-          </p>
-          <ul className="mt-3 space-y-2 text-sm font-semibold">
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate(authUser ? dashboardScreenFor(authUser) : "login")}
-                className="hover:text-primary"
-              >
-                {authUser ? "Panelime git" : "Giriş yap"}
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onNavigate("verify")} className="hover:text-primary">
-                Email doğrulama
-              </button>
-            </li>
-            <li>
-              <button type="button" onClick={() => onNavigate("states")} className="hover:text-primary">
-                Bildirimler ve yardım talebi
-              </button>
-            </li>
-          </ul>
-        </div>
+    <footer className="site-footer mt-16 bg-[#193e2c] pb-20 text-white lg:pb-0">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div><BrandLogo inverse /><p className="mt-5 max-w-sm text-sm leading-7 text-white/65">Toprağından gelen lezzeti, emeğini veren insanla buluşturuyoruz. Her ürünün bir yöresi, her üreticinin anlatacak bir hikâyesi var.</p><p className="mt-5 font-serif text-xl italic text-[#e5ce87]">Yöresinden, sevgilerle.</p></div>
+        <div><h2 className="text-[10px] font-semibold tracking-[0.2em] text-white/50">BİRLİKTE KEŞFEDELİM</h2><ul className="mt-5 space-y-4 text-sm"><li><button type="button" onClick={() => onNavigate("home")}>Ana sayfa</button></li><li><button type="button" onClick={() => onNavigate("discover")}>Yöresel ürünler</button></li><li><button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl</button></li></ul></div>
+        <div><h2 className="text-[10px] font-semibold tracking-[0.2em] text-white/50">HER ZAMAN YANINDAYIZ</h2><ul className="mt-5 space-y-4 text-sm"><li><button type="button" onClick={() => onNavigate(authUser ? dashboardScreenFor(authUser) : "login")}>{authUser ? "Hesabım" : "Giriş yap / Kayıt ol"}</button></li><li><button type="button" onClick={() => onNavigate("verify")}>E-posta doğrulama</button></li><li><button type="button" onClick={() => onNavigate("states")}>Yardım ve destek</button></li></ul></div>
       </div>
-      <div className="border-t border-border/70 px-4 py-4 text-center text-xs font-medium text-muted-foreground">
-        © {new Date().getFullYear()} Yöremio Yerel Üretici Pazaryeri · Talep, Teklif & Canlı İletişim Platformu
-      </div>
+      <div className="mx-auto flex max-w-[1256px] flex-wrap items-center justify-between gap-3 border-t border-white/15 px-5 py-5 text-[11px] text-white/50 sm:px-0"><span>© {new Date().getFullYear()} Yöremio. Tüm hakları saklıdır.</span><span className="inline-flex items-center gap-2"><Leaf className="size-3.5" aria-hidden /> Yerel üretime, birlikte değer katıyoruz.</span></div>
     </footer>
   );
 }
@@ -518,19 +319,19 @@ export function DashboardFrame({
   const dark = variant === "dark";
 
   return (
-    <main className="min-h-screen bg-[#f6f8f5] pb-20 lg:pb-0">
+    <main id="main-content" tabIndex={-1} className="workspace-shell min-h-screen bg-background pb-20 lg:pb-0">
       <div className={cn("grid min-h-screen", dark ? "lg:grid-cols-[264px_1fr]" : "lg:grid-cols-[280px_1fr]")}>
         <aside
           className={cn(
             "thin-scrollbar overscroll-contain flex min-h-0 flex-col border-b border-border px-3 py-3 sm:px-4 sm:py-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-5",
             dark
-              ? "bg-[linear-gradient(170deg,#006b35,#00382b)] text-white"
+              ? "bg-[#193e2c] text-white"
               : "bg-white text-foreground",
           )}
         >
           <div className="mb-3 flex items-center justify-between gap-2 lg:mb-7">
             <button type="button" onClick={() => onNavigate("home")} className="min-w-0 text-left">
-              <BrandLogo inverse={dark} compact className="max-w-[140px] sm:max-w-none" />
+              <BrandLogo inverse={dark} compact className="max-w-none" />
             </button>
             <Button
               type="button"
@@ -552,13 +353,14 @@ export function DashboardFrame({
                   key={item.id}
                   type="button"
                   title={item.label}
+                  aria-current={item.active ? "page" : undefined}
                   onClick={item.onClick}
                   className={cn(
                     "flex h-10 shrink-0 snap-start items-center justify-center gap-2 rounded-xl px-3 text-left text-xs font-bold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] sm:h-11 sm:text-sm lg:w-full lg:justify-start lg:gap-3",
                     item.active
                       ? dark
-                        ? "bg-white/18 text-white shadow-sm"
-                        : "bg-primary text-primary-foreground shadow-sm"
+                        ? "bg-[#edf1e5] text-[#193e2c] shadow-none"
+                        : "bg-secondary text-primary shadow-none"
                       : dark
                         ? "text-white/84 hover:bg-white/10 hover:text-white"
                         : "text-foreground hover:bg-muted",
@@ -569,7 +371,7 @@ export function DashboardFrame({
                   {item.badge ? (
                     <span
                       className={cn(
-                        "ml-auto grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] font-black",
+                        "ml-auto grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] font-bold",
                         item.active
                           ? "bg-white text-primary"
                           : "bg-red-600 text-white",
@@ -608,7 +410,7 @@ export function DashboardFrame({
                 Bildirimler & Destek
               </span>
               {notificationUnreadCount > 0 ? (
-                <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-black text-white">
+                <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
                   {notificationUnreadCount}
                 </span>
               ) : null}
@@ -630,7 +432,7 @@ export function DashboardFrame({
         <section className="min-w-0">
           <header className="sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-border bg-white/95 px-3 py-2.5 backdrop-blur sm:min-h-[76px] sm:px-6">
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-lg font-black tracking-normal text-brand-brown sm:text-2xl">
+              <h1 className="truncate text-lg font-medium tracking-tight text-ink sm:text-3xl">
                 {title}
               </h1>
               <p className="line-clamp-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
@@ -650,7 +452,7 @@ export function DashboardFrame({
               />
             </div>
           </header>
-          <div className="p-3 sm:p-6">{children}</div>
+          <div className="mx-auto max-w-[1540px] p-4 sm:p-7 lg:p-9">{children}</div>
         </section>
       </div>
     </main>
@@ -735,11 +537,11 @@ export function ChatPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#fbfcfa] px-3 py-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/12 text-sm font-black text-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/12 text-sm font-bold text-primary">
             {targetTitle.slice(0, 2).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-black text-foreground">{targetTitle}</p>
+            <p className="truncate font-bold text-foreground">{targetTitle}</p>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span
                 className={cn(
@@ -788,7 +590,7 @@ export function ChatPanel({
                   {conversation.unreadCount > 0 ? (
                     <span
                       className={cn(
-                        "grid min-w-4 place-items-center rounded-full px-1 text-[10px] font-black",
+                        "grid min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold",
                         isActive ? "bg-white text-primary" : "bg-red-600 text-white",
                       )}
                     >
@@ -848,7 +650,7 @@ export function ChatPanel({
               <button
                 type="button"
                 onClick={onClearContext}
-                className="shrink-0 font-extrabold text-muted-foreground hover:text-foreground"
+                className="shrink-0 font-semibold text-muted-foreground hover:text-foreground"
               >
                 Temizle
               </button>
@@ -918,7 +720,7 @@ export function ChatBubble({
         {contextBadge ? (
           <p
             className={cn(
-              "mb-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+              "mb-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold",
               mine ? "bg-white/20 text-white" : "bg-emerald-50 text-primary",
             )}
           >
@@ -978,7 +780,7 @@ export function ConfirmModal({
     >
       <Card className="overscroll-contain w-full max-w-md animate-soft-reveal p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-black text-brand-brown">{title}</h3>
+          <h3 className="text-lg font-bold text-brand-brown">{title}</h3>
           <Button type="button" variant="ghost" size="icon" onClick={onCancel} aria-label="Kapat">
             <X className="size-4" />
           </Button>
@@ -1068,7 +870,7 @@ export function SellerStorefrontModal({
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2">
             <Store className="size-5 text-primary" aria-hidden />
-            <h2 className="text-lg font-black text-brand-brown">Satıcı Vitrini</h2>
+            <h2 className="text-lg font-bold text-brand-brown">Satıcı Vitrini</h2>
           </div>
           <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Kapat">
             <X className="size-5" />
@@ -1114,7 +916,7 @@ export function SellerStorefrontModal({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-xl font-black text-brand-brown">{seller.magazaAdi}</h3>
+                  <h3 className="text-xl font-bold text-brand-brown">{seller.magazaAdi}</h3>
                   {seller.dogrulanmisSatici ? (
                     <Badge variant="green">
                       <ShieldCheck className="size-3.5" aria-hidden />
@@ -1174,7 +976,7 @@ export function SellerStorefrontModal({
 
             {seller.aciklama ? (
               <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-4">
-                <h4 className="text-xs font-black uppercase tracking-wider text-primary">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                   Üretici Hikayesi
                 </h4>
                 <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-foreground">
@@ -1184,7 +986,7 @@ export function SellerStorefrontModal({
             ) : null}
 
             <div>
-              <h4 className="mb-3 text-sm font-black uppercase tracking-wider text-muted-foreground">
+              <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Mağaza Ürünleri
               </h4>
               {products.length > 0 ? (
@@ -1304,7 +1106,7 @@ export function DemandDetailModal({
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2">
             <ClipboardList className="size-5 text-primary" aria-hidden />
-            <h2 className="text-lg font-black text-brand-brown">Talep Detayı #{demandId}</h2>
+            <h2 className="text-lg font-bold text-brand-brown">Talep Detayı #{demandId}</h2>
           </div>
           <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Kapat">
             <X className="size-5" />
@@ -1337,7 +1139,7 @@ export function DemandDetailModal({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-black">{demandTitle(demand)}</h3>
+                  <h3 className="text-lg font-bold">{demandTitle(demand)}</h3>
                   <Badge
                     variant={
                       demand.durum === "ANLASILDI"
@@ -1402,7 +1204,7 @@ export function DemandDetailModal({
 
             {demand.not ? (
               <div className="rounded-xl border border-border bg-white p-3.5 text-sm">
-                <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Alıcı Notu
                 </p>
                 <p className="mt-1 leading-6 text-foreground">{demand.not}</p>
@@ -1410,7 +1212,7 @@ export function DemandDetailModal({
             ) : null}
 
             <div className="space-y-3">
-              <h4 className="text-sm font-black uppercase tracking-wider text-muted-foreground">
+              <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Teklifler ({demand.teklifler.length})
               </h4>
               {demand.teklifler.length === 0 ? (
@@ -1422,7 +1224,7 @@ export function DemandDetailModal({
                   <div key={offer.id} className="rounded-xl border border-border bg-white p-4 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="font-black text-brand-brown">
+                        <p className="font-bold text-brand-brown">
                           {offer.saticiMagazaAdi ?? demand.saticiMagazaAdi ?? "Satıcı teklifi"}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -1464,7 +1266,7 @@ export function DemandDetailModal({
                         <span className="block text-xs text-muted-foreground">
                           Birim: {formatPrice(offer.birimFiyat ?? demand.urunFiyat ?? 0)}
                         </span>
-                        <span className="text-lg font-black text-primary">
+                        <span className="text-lg font-bold text-primary">
                           Toplam: {formatPrice((offer.birimFiyat ?? demand.urunFiyat ?? 0) * demand.miktar)}
                         </span>
                       </div>
@@ -1531,7 +1333,7 @@ export function DemandDetailModal({
                     onClose();
                   }}
                 >
-                  <h4 className="font-black text-brand-brown">
+                  <h4 className="font-bold text-brand-brown">
                     {demand.teklifler.length > 0 ? "Teklifi Güncelle" : "Teklif Ver"}
                   </h4>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -1609,7 +1411,7 @@ export function DemandDetailModal({
 
             {demand.durum === "ANLASILDI" && onConfirmAgreement ? (
               <div className="rounded-xl border border-emerald-200 bg-[#f6fbf6] p-4">
-                <p className="text-sm font-black text-brand-brown">
+                <p className="text-sm font-bold text-brand-brown">
                   Dış Anlaşma Gerçekleşme Teyidi
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -1778,7 +1580,7 @@ export function SupportRequestPanel({
     <Card className="p-4 sm:p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-xl font-black text-brand-brown">Yardım / Destek Talebi</h2>
+          <h2 className="text-xl font-bold text-brand-brown">Yardım / Destek Talebi</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Karşılaştığın bir sorunu veya teknik `traceId` kodunu doğrudan destek ekibine ilet.
           </p>
@@ -1858,7 +1660,7 @@ export function AccountChip({
   return (
     <div className="flex items-center gap-3">
       <span className="hidden text-right sm:block">
-        <span className="block text-sm font-black">{accountName(authUser, sellerProfile)}</span>
+        <span className="block text-sm font-bold">{accountName(authUser, sellerProfile)}</span>
         <span className="text-xs text-muted-foreground">{rolesOf(authUser).join(", ")}</span>
       </span>
       <button
@@ -1866,7 +1668,7 @@ export function AccountChip({
         onClick={onLogout}
         title="Çıkış yap"
         aria-label="Çıkış yap"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-black text-white shadow-sm sm:size-11"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-sm sm:size-11"
       >
         {accountName(authUser, sellerProfile).slice(0, 2).toUpperCase()}
       </button>
@@ -1917,7 +1719,7 @@ export function IconButton({
     >
       <Icon className="size-5" aria-hidden />
       {badge ? (
-        <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-black text-white">
+        <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
           {badge > 99 ? "99+" : badge}
         </span>
       ) : null}
@@ -1941,12 +1743,12 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border bg-white shadow-[0_6px_18px_rgba(16,24,40,0.04)]", className)}>
+    <div className={cn("overflow-hidden rounded-2xl border border-border bg-white shadow-none", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
-        <h2 className="flex min-w-0 items-center gap-2 text-base font-black text-brand-brown sm:text-lg">
+        <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-brand-brown sm:text-lg">
           {title}
           {badge ? (
-            <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-black text-white">
+            <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
               {badge}
             </span>
           ) : null}
@@ -1973,7 +1775,7 @@ export function PanelHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-lg font-black text-brand-brown sm:text-xl">{title}</h2>
+      <h2 className="section-title">{title}</h2>
       {action && onAction ? (
         <button className="shrink-0 text-sm font-bold text-primary hover:underline" type="button" onClick={onAction}>
           {action}
@@ -1997,11 +1799,11 @@ export function MetricCard({
   tone?: "green" | "amber" | "lime";
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-4 shadow-[0_6px_18px_rgba(16,24,40,0.04)] sm:p-5">
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-none sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-black tabular-nums sm:mt-3 sm:text-3xl">{value}</p>
+          <p className="mt-2 font-serif text-3xl font-medium tracking-tight tabular-nums sm:mt-3 sm:text-4xl">{value}</p>
         </div>
         <span
           className={cn(
@@ -2029,7 +1831,7 @@ export function MiniProduct({ product }: { product: ProductDto }) {
       </div>
       <p className="mt-2 line-clamp-1 text-sm font-bold">{product.adi}</p>
       <p className="text-xs text-muted-foreground">{product.kategoriAdi ?? "Yerel"}</p>
-      <p className="mt-1 text-right font-black text-primary">{formatPrice(product.fiyat)}</p>
+      <p className="mt-1 text-right font-bold text-primary">{formatPrice(product.fiyat)}</p>
     </div>
   );
 }
@@ -2049,7 +1851,7 @@ export function MiniProductButton({ product, onClick }: { product: ProductDto; o
 export function PreviewPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-xl border border-border bg-white p-4 shadow-[0_10px_22px_rgba(16,24,40,0.06)]">
-      <h3 className="mb-3 font-black">{title}</h3>
+      <h3 className="mb-3 font-bold">{title}</h3>
       <div className="space-y-3">{children}</div>
     </div>
   );
@@ -2072,7 +1874,7 @@ export function DemandMediaLine({
         <Image src={demandImage(demand)} alt="" fill sizes="52px" className="object-cover" />
       </div>
       <div className="min-w-0">
-        <p className="truncate font-black">{demandTitle(demand)}</p>
+        <p className="truncate font-bold">{demandTitle(demand)}</p>
         <p className="text-xs font-semibold text-muted-foreground">
           Miktar: {demand.miktar} {demand.birim || "adet"} · {shortDate(demand.olusturmaTarihi)}
         </p>
@@ -2098,7 +1900,7 @@ export function StatStrip({
       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-2 text-2xl font-black tabular-nums",
+          "mt-2 text-2xl font-bold tabular-nums",
           tone === "green" && "text-primary",
           tone === "red" && "text-red-600",
           tone === "amber" && "text-amber-600",
@@ -2130,7 +1932,7 @@ export function MiniMetric({
         )}
         aria-hidden
       />
-      <p className="mt-3 text-2xl font-black tabular-nums sm:text-3xl">{value}</p>
+      <p className="mt-3 text-2xl font-bold tabular-nums sm:text-3xl">{value}</p>
       <p className="mt-1 text-xs font-semibold text-muted-foreground">{label}</p>
     </div>
   );
@@ -2154,7 +1956,7 @@ export function ProgressLine({ label, value }: { label: string; value: number })
 export function ProfileRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-2 rounded-lg border border-border/70 bg-white/70 p-3 md:grid-cols-[160px_1fr] md:items-center md:border-0 md:bg-transparent md:p-0">
-      <span className="text-sm font-black md:text-base">{label}</span>
+      <span className="text-sm font-bold md:text-base">{label}</span>
       {children}
     </div>
   );
@@ -2170,7 +1972,7 @@ export function TrustDial({ score, large = false }: { score: number; large?: boo
       }}
     >
       <div className={cn("grid place-items-center rounded-full bg-white", large ? "size-28" : "size-16")}>
-        <span className={cn("font-black text-primary tabular-nums", large ? "text-4xl" : "text-xl")}>
+        <span className={cn("font-bold text-primary tabular-nums", large ? "text-4xl" : "text-xl")}>
           {roundedScore}
         </span>
       </div>
@@ -2363,7 +2165,7 @@ export function OpenMarketDemandModal({
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2">
             <Sparkles className="size-5 text-primary" aria-hidden />
-            <h2 className="text-lg font-black text-brand-brown">
+            <h2 className="text-lg font-bold text-brand-brown">
               Benim İçin Bul · Açık Pazar Talebi
             </h2>
           </div>
@@ -2573,7 +2375,7 @@ export function PasswordInput({ className, disabled, ...props }: ComponentProps<
         {...props}
         disabled={disabled}
         type={visible ? "text" : "password"}
-        className={cn("pr-12", className)}
+        className={cn("pl-11 pr-12", className)}
       />
       <button
         type="button"
@@ -2605,7 +2407,7 @@ export function EmptyState({
       <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary text-primary">
         <Icon className="size-6" aria-hidden />
       </span>
-      <h3 className="mt-3 text-lg font-black text-brand-brown">{title}</h3>
+      <h3 className="mt-3 text-lg font-bold text-brand-brown">{title}</h3>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-muted-foreground">
         {description}
       </p>
@@ -2642,7 +2444,7 @@ export function StatusBox({
           {kind === "warning" ? <RefreshCw aria-hidden /> : <Check aria-hidden />}
         </span>
         <div>
-          <p className="font-black">{title}</p>
+          <p className="font-bold">{title}</p>
           <p className="text-sm">{text}</p>
         </div>
       </div>

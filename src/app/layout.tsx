@@ -73,6 +73,7 @@ export default function RootLayout({
   return (
     <html lang="tr" className={`h-full scroll-smooth ${manrope.variable} ${fraunces.variable}`}>
       <body className="min-h-full bg-background font-sans text-foreground antialiased">
+        <a href="#main-content" className="skip-link">Ana içeriğe geç</a>
         {children}
       </body>
     </html>

@@ -47,6 +47,7 @@ import {
 import {
   BuyerRegisterScreen,
   LoginScreen,
+  PasswordRecoveryScreen,
   SellerRegisterScreen,
   VerificationScreen,
 } from "@/components/yoremio/auth-screens";
@@ -1661,6 +1662,15 @@ export function YoremioMarketplace() {
           }}
           showToast={showToast}
         />
+        {modalLayer}
+      </>
+    );
+  }
+
+  if (screen === "password-recovery") {
+    return (
+      <>
+        <PasswordRecoveryScreen onBack={() => setScreen("login")} />
         {modalLayer}
       </>
     );

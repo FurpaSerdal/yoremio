@@ -30,7 +30,7 @@ export function BrandLogo({
       <div className="min-w-0">
         <p
           className={cn(
-            "truncate text-2xl font-black leading-6 tracking-normal",
+            "truncate font-serif text-[28px] font-semibold leading-7 tracking-[-0.04em]",
             inverse ? "text-white" : "text-brand-brown",
           )}
         >

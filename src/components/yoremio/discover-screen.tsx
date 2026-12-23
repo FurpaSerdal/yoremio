@@ -307,7 +307,7 @@ export function DiscoveryScreen({
       : null;
 
   return (
-    <div className="min-h-screen bg-[#f6f8f5] pb-20 lg:pb-0">
+    <div className="min-h-screen bg-background pb-20 lg:pb-0">
       <PublicHeader
         authUser={authUser}
         sellerProfile={sellerProfile}
@@ -321,25 +321,25 @@ export function DiscoveryScreen({
         onOpenStorefront={onOpenStorefront}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1320px] px-5 py-7 sm:px-8 sm:py-10">
         {/* Editorial Discovery Header & Controls */}
-        <section className="relative mb-5 overflow-hidden rounded-3xl border border-emerald-200/75 bg-[linear-gradient(125deg,#eef7ef_0%,#ffffff_55%,#fffaf0_100%)] p-5 shadow-[0_12px_34px_rgba(0,107,53,0.06)] sm:p-6">
+        <section className="relative mb-7 border-b border-border pb-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
                   <Sparkles className="size-3" aria-hidden />
                   Yerel Üretici Pazarı
                 </span>
-                <Badge variant="secondary" className="bg-white/90 font-extrabold text-primary shadow-2xs tabular-nums">
+                <Badge variant="secondary" className="bg-white/90 font-semibold text-primary shadow-2xs tabular-nums">
                   {productsPage.totalCount} ürün listeleniyor
                 </Badge>
               </div>
-              <h1 className="font-serif text-2xl font-bold tracking-tight text-[#14271c] sm:text-3xl">
+              <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-5xl">
                 {activeCategoryName}
               </h1>
               <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Üreticiden doğrudan taze ürünler — kart seçip sağdaki inceleme panelinden anında talep aç veya üreticiyle sohbet başlat.
+                Her yörenin kendine has bir lezzeti var. Seninkini bul, üreticisiyle tanış.
               </p>
             </div>
 
@@ -349,7 +349,7 @@ export function DiscoveryScreen({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-9 gap-1.5 rounded-xl border-emerald-300/80 bg-white/95 text-xs font-extrabold text-primary shadow-2xs hover:bg-emerald-50"
+                  className="h-9 gap-1.5 rounded-xl border-emerald-300/80 bg-white/95 text-xs font-semibold text-primary shadow-2xs hover:bg-emerald-50"
                   onClick={onOpenOpenMarketModal}
                 >
                   <Sparkles className="size-3.5" aria-hidden />
@@ -367,7 +367,7 @@ export function DiscoveryScreen({
                 <SlidersHorizontal className="size-4" aria-hidden />
                 Filtrele
                 {activeFilterCount > 0 ? (
-                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-black text-white">
+                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white">
                     {activeFilterCount}
                   </span>
                 ) : null}
@@ -424,7 +424,7 @@ export function DiscoveryScreen({
                 type="button"
                 onClick={() => onCategoryChange(null)}
                 className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95",
+                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95",
                   categoryId === null
                     ? "border-primary bg-primary text-white shadow-xs"
                     : "border-border/90 bg-white text-foreground hover:border-primary/45 hover:text-primary",
@@ -450,7 +450,7 @@ export function DiscoveryScreen({
                     {typeof cat.urunSayisi === "number" ? (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums",
+                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                           isSelectedCat
                             ? "bg-white/20 text-white"
                             : "bg-secondary text-primary",
@@ -472,7 +472,7 @@ export function DiscoveryScreen({
                 type="button"
                 onClick={() => onSadeceYeniHasatChange(!sadeceYeniHasat)}
                 className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
+                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
                   sadeceYeniHasat
                     ? "border-emerald-600 bg-emerald-600 text-white shadow-2xs"
                     : "border-border/80 bg-white/90 text-muted-foreground hover:border-emerald-300 hover:text-emerald-800",
@@ -486,7 +486,7 @@ export function DiscoveryScreen({
               type="button"
               onClick={() => onVerifiedOnlyChange(!verifiedOnly)}
               className={cn(
-                "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
+                "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
                 verifiedOnly
                   ? "border-primary bg-primary text-white shadow-2xs"
                   : "border-border/80 bg-white/90 text-muted-foreground hover:border-primary/45 hover:text-primary",
@@ -500,7 +500,7 @@ export function DiscoveryScreen({
                 type="button"
                 onClick={() => onSadeceEldenTeslimChange(!sadeceEldenTeslim)}
                 className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
+                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
                   sadeceEldenTeslim
                     ? "border-primary bg-secondary text-primary"
                     : "border-border/80 bg-white/90 text-muted-foreground hover:border-primary/45 hover:text-primary",
@@ -515,7 +515,7 @@ export function DiscoveryScreen({
                 type="button"
                 onClick={() => onSadeceKargoluChange(!sadeceKargolu)}
                 className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
+                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
                   sadeceKargolu
                     ? "border-sky-600 bg-sky-50 text-sky-900"
                     : "border-border/80 bg-white/90 text-muted-foreground hover:border-sky-300 hover:text-sky-800",
@@ -529,7 +529,7 @@ export function DiscoveryScreen({
               type="button"
               onClick={() => onOnlyInStockChange(!onlyInStock)}
               className={cn(
-                "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
+                "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-95",
                 onlyInStock
                   ? "border-primary bg-secondary text-primary"
                   : "border-border/80 bg-white/90 text-muted-foreground hover:border-primary/45 hover:text-primary",
@@ -543,7 +543,7 @@ export function DiscoveryScreen({
         {/* Active Filter Chips Bar */}
         {activeChips.length > 0 ? (
           <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-white px-3.5 py-2.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Aktif Filtreler:
             </span>
             {activeChips.map((chip) => (
@@ -560,7 +560,7 @@ export function DiscoveryScreen({
             <button
               type="button"
               onClick={onClearFilters}
-              className="ml-auto text-xs font-extrabold text-red-600 hover:underline"
+              className="ml-auto text-xs font-semibold text-red-600 hover:underline"
             >
               Tümünü Temizle
             </button>
@@ -697,13 +697,13 @@ export function DiscoveryScreen({
 
                           <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap items-start gap-1">
                             {product.saticiDogrulanmis ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-black text-primary shadow-xs">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-primary shadow-xs">
                                 <ShieldCheck className="size-3" aria-hidden />
                                 Doğrulanmış
                               </span>
                             ) : null}
                             {product.yeniHasatMi ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
                                 <Leaf className="size-2.5" aria-hidden />
                                 Yeni Hasat
                               </span>
@@ -715,7 +715,7 @@ export function DiscoveryScreen({
                               </span>
                             ) : null}
                             {product.stokMiktari > 0 && product.stokMiktari <= 5 ? (
-                              <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+                              <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
                                 Son {product.stokMiktari}
                               </span>
                             ) : null}
@@ -728,7 +728,7 @@ export function DiscoveryScreen({
                               <span className="truncate">{productLocation(product)}</span>
                             </span>
                             {selected ? (
-                              <span className="hidden shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black text-white xl:inline-flex">
+                              <span className="hidden shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white xl:inline-flex">
                                 Seçili
                               </span>
                             ) : null}
@@ -756,7 +756,7 @@ export function DiscoveryScreen({
                               onClick={() => handleSelectProduct(product)}
                               className="text-left"
                             >
-                              <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-brand-brown transition-colors group-hover:text-primary sm:text-base">
+                              <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-brand-brown transition-colors group-hover:text-primary sm:text-base">
                                 {product.adi}
                               </h3>
                             </button>
@@ -814,7 +814,7 @@ export function DiscoveryScreen({
 
                           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 mt-3">
                             <div className="min-w-0">
-                              <span className="block truncate text-base font-black text-primary tabular-nums sm:text-lg">
+                              <span className="block truncate text-base font-bold text-primary tabular-nums sm:text-lg">
                                 {formatPrice(product.fiyat)}
                               </span>
                               <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-amber-700">
@@ -829,7 +829,7 @@ export function DiscoveryScreen({
                               type="button"
                               size="sm"
                               variant={selected && detailOpen ? "default" : "secondary"}
-                              className="shrink-0 rounded-xl px-3.5 font-extrabold"
+                              className="shrink-0 rounded-xl px-3.5 font-semibold"
                               onClick={() => handleSelectProduct(product)}
                             >
                               İncele
@@ -879,7 +879,7 @@ export function DiscoveryScreen({
         >
           <div className="animate-soft-reveal flex h-full w-full max-w-sm flex-col bg-[#f6f8f5] shadow-2xl">
             <div className="flex items-center justify-between border-b border-border bg-white px-4 py-3.5">
-              <h2 className="text-base font-black text-brand-brown">Filtreler</h2>
+              <h2 className="text-base font-bold text-brand-brown">Filtreler</h2>
               <Button
                 type="button"
                 variant="ghost"
@@ -978,7 +978,7 @@ export function DiscoveryScreen({
                 >
                   <ChevronRight className="size-4" />
                 </Button>
-                <span className="ml-1.5 text-xs font-black uppercase tracking-wider text-muted-foreground">
+                <span className="ml-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Ürün İnceleme & Talep
                 </span>
               </div>
@@ -1103,7 +1103,7 @@ function DiscoveryFilters({
   return (
     <Card className="space-y-4 rounded-2xl border-border/90 bg-white p-4 shadow-[0_10px_28px_rgba(16,24,40,0.04)]">
       <div className="flex items-center justify-between border-b border-border pb-3">
-        <span className="inline-flex items-center gap-1.5 text-sm font-black text-brand-brown">
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-brown">
           <SlidersHorizontal className="size-4 text-primary" aria-hidden />
           Detaylı Filtreler
         </span>
@@ -1223,7 +1223,7 @@ function DiscoveryFilters({
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-black uppercase tracking-wider text-muted-foreground">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Minimum Puan
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -1238,7 +1238,7 @@ function DiscoveryFilters({
               type="button"
               onClick={() => onMinRatingChange(opt.value)}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition",
+                "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition",
                 minRating === opt.value
                   ? "border-amber-500 bg-amber-50 text-amber-900"
                   : "border-border bg-white text-muted-foreground hover:border-amber-300",
@@ -1475,7 +1475,7 @@ export function ProductDetailPanel({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <Store className="size-4 shrink-0 text-primary" aria-hidden />
-                <span className="truncate text-sm font-black text-brand-brown">
+                <span className="truncate text-sm font-bold text-brand-brown">
                   {sellerName(product)}
                 </span>
                 {product.saticiDogrulanmis ? (
@@ -1531,14 +1531,14 @@ export function ProductDetailPanel({
           >
             <div className="flex items-center gap-2">
               <Stars value={product.ortalamaPuan ?? 0} />
-              <span className="text-sm font-black tabular-nums">
+              <span className="text-sm font-bold tabular-nums">
                 {(product.ortalamaPuan ?? 0).toFixed(1)}
               </span>
               <span className="text-xs text-muted-foreground">
                 ({product.toplamYorum ?? 0} yorum)
               </span>
             </div>
-            <span className="text-xs font-extrabold text-primary">Yorumları Gör</span>
+            <span className="text-xs font-semibold text-primary">Yorumları Gör</span>
           </button>
         </div>
       </div>
@@ -1551,7 +1551,7 @@ export function ProductDetailPanel({
           </h2>
           <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-black text-primary tabular-nums">
+              <span className="text-2xl font-bold text-primary tabular-nums">
                 {formatPrice(product.fiyat)}
               </span>
               {product.birimMiktar ? (
@@ -1562,7 +1562,7 @@ export function ProductDetailPanel({
             </div>
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums",
+                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
                 outOfStock
                   ? "bg-muted text-muted-foreground"
                   : (product.stokMiktari ?? 0) <= 5
@@ -1600,10 +1600,10 @@ export function ProductDetailPanel({
         {demandFlowEnabled ? (
           <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Doğrudan Talep Oluştur
               </span>
-              <span className="text-xs font-black text-brand-brown tabular-nums">
+              <span className="text-xs font-bold text-brand-brown tabular-nums">
                 Tahmini: {formatPrice(estimatedTotal)}
               </span>
             </div>
@@ -1620,7 +1620,7 @@ export function ProductDetailPanel({
                 >
                   <Minus className="size-4" />
                 </button>
-                <span className="min-w-10 text-center text-sm font-black tabular-nums">
+                <span className="min-w-10 text-center text-sm font-bold tabular-nums">
                   {amount}
                 </span>
                 <button
@@ -1645,7 +1645,7 @@ export function ProductDetailPanel({
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
                 type="button"
-                className="flex-1 rounded-xl font-extrabold"
+                className="flex-1 rounded-xl font-semibold"
                 disabled={outOfStock || actionStatus === `demand-${product.id}`}
                 onClick={() => onCreateDemand(product, amount, note.trim() || undefined)}
               >
@@ -1726,7 +1726,7 @@ export function ProductDetailPanel({
                 <Button
                   type="button"
                   size="sm"
-                  className="h-8 rounded-lg px-3 text-xs font-extrabold"
+                  className="h-8 rounded-lg px-3 text-xs font-semibold"
                   onClick={() => {
                     const num = Number(priceAlarmTarget);
                     if (Number.isFinite(num) && num > 0) {
@@ -1775,11 +1775,11 @@ function SmartAlternativesSection({
     <Card className="space-y-4 rounded-2xl border-emerald-200/80 bg-[linear-gradient(135deg,#f6fbf4_0%,#ffffff_100%)] p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-primary">
             <Sparkles className="size-3.5" aria-hidden />
             Akıllı Alternatifler & Öneriler
           </span>
-          <h3 className="mt-1 text-base font-black text-brand-brown">
+          <h3 className="mt-1 text-base font-bold text-brand-brown">
             Bölgesel Seçenekler ve Yaklaşan Sevkiyatlar
           </h3>
         </div>
@@ -1788,7 +1788,7 @@ function SmartAlternativesSection({
             type="button"
             size="sm"
             onClick={onOpenOpenMarketModal}
-            className="rounded-xl text-xs font-extrabold"
+            className="rounded-xl text-xs font-semibold"
           >
             <Sparkles className="size-3.5" aria-hidden />
             Benim İçin Bul Aç
@@ -1816,7 +1816,7 @@ function SmartAlternativesSection({
         .filter((group) => group.list.length > 0)
         .map((group) => (
           <div key={group.title} className="space-y-2">
-            <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {group.title}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -1828,12 +1828,12 @@ function SmartAlternativesSection({
                   className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-2.5 text-left transition hover:border-primary/40 hover:bg-emerald-50/30"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-black text-brand-brown">{item.adi}</p>
+                    <p className="truncate text-xs font-bold text-brand-brown">{item.adi}</p>
                     <p className="truncate text-[11px] text-muted-foreground">
                       {sellerName(item)} · {productLocation(item)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs font-black text-primary tabular-nums">
+                  <span className="shrink-0 text-xs font-bold text-primary tabular-nums">
                     {formatPrice(item.fiyat)}
                   </span>
                 </button>
@@ -1844,7 +1844,7 @@ function SmartAlternativesSection({
 
       {alternatives.planliGonderimler.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Şehrine Planlanan Üretici Sevkiyatları
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -1854,7 +1854,7 @@ function SmartAlternativesSection({
                 className="flex items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/40 p-2.5 text-xs"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-black text-brand-brown">{ship.baslik}</p>
+                  <p className="truncate font-bold text-brand-brown">{ship.baslik}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
                     {ship.menseiSehir} → {ship.hedefSehir} · Sevk: {formatShortDate(ship.gonderimTarihi)}
                   </p>
@@ -1881,7 +1881,7 @@ function SmartAlternativesSection({
 
       {alternatives.aktifOrtakAlimlar.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Katılabileceğin Ortak Alımlar
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -1897,7 +1897,7 @@ function SmartAlternativesSection({
                       <Badge variant={meta.variant} className="text-[10px]">
                         {meta.label}
                       </Badge>
-                      <span className="truncate font-black text-brand-brown">{camp.baslik}</span>
+                      <span className="truncate font-bold text-brand-brown">{camp.baslik}</span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {camp.mevcutKatilimci}/{camp.minimumKatilimci} katılımcı · {camp.toplamTalepMiktari} {camp.birim}
@@ -1907,7 +1907,7 @@ function SmartAlternativesSection({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-7 shrink-0 rounded-lg px-2.5 text-[11px] font-extrabold"
+                      className="h-7 shrink-0 rounded-lg px-2.5 text-[11px] font-semibold"
                       onClick={() => onJoinOrtakAlim(camp)}
                     >
                       Katıl

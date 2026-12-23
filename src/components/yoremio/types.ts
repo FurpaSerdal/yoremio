@@ -26,6 +26,7 @@ export type Screen =
   | "home"
   | "discover"
   | "login"
+  | "password-recovery"
   | "buyer-register"
   | "seller-register"
   | "verify"

@@ -28,15 +28,17 @@ Development base URL:
 
 Önemli yollar:
 
-- Health check: `GET /health`
+- Liveness check: `GET /health`
+- Readiness check (PostgreSQL): `GET /health/ready`
 - SignalR hub: `/chathub`
 - Swagger/OpenAPI: sadece Development ortamında map edilir.
 
 Rate limit:
 
-- Varsayılan: `300 request / 60 saniye`
-- Config: `RateLimiting:PermitLimit`, `RateLimiting:WindowSeconds`
+- Global API varsayılanı: `300 request / 60 saniye` (`RateLimiting:PermitLimit`, `RateLimiting:WindowSeconds`)
+- Auth endpoint sıkı limiti (`AuthStrict`): `15 request / 60 saniye` (`RateLimiting:AuthPermitLimit`, `RateLimiting:AuthWindowSeconds`, IP + endpoint path bazlı)
 - Limit aşılırsa `429 Too Many Requests` döner.
+- `Login` ve `ConfirmEmailCode` uçlarında ASP.NET Identity hesap kilitleme (`lockoutOnFailure: true`) aktiftir.
 
 CORS:
 
@@ -75,7 +77,15 @@ Response `data`:
     {
       "id": 1,
       "adi": "Bal",
-      "aciklama": "Yerel bal urunleri"
+      "aciklama": "Yerel bal urunleri",
+      "urunSayisi": 4
+    }
+  ],
+  "cities": ["Ardahan", "Kars"],
+  "locations": [
+    {
+      "sehir": "Ardahan",
+      "ilceler": ["Gole", "Merkez", "Posof"]
     }
   ],
   "productSorts": [
@@ -591,7 +601,11 @@ Body:
 ```json
 {
   "email": "buyer@example.com",
-  "password": "Secret123!"
+  "password": "Secret123!",
+  "userName": "alici_ahmet",
+  "sehir": "Ardahan",
+  "ilce": "Merkez",
+  "adres": "Cumhuriyet Mah."
 }
 ```
 
@@ -599,6 +613,8 @@ Validasyon:
 
 - `email`: zorunlu, geçerli email
 - `password`: zorunlu, minimum 8 karakter; Identity policy büyük/küçük harf, rakam, özel karakter ister.
+- `userName`: opsiyonel (`min 3`, `max 50`, boş bırakılırsa `email` kullanılır).
+- `sehir`, `ilce`, `adres`: opsiyonel; verilirse alıcı profiline kaydedilir ve kişiselleştirilmiş önerilerde kullanılır.
 
 Response:
 
@@ -613,7 +629,7 @@ Response:
 
 Not:
 
-- Alıcı profil yönetimi için ayrı public controller yoktur; UI şu an alıcı bilgisi için `GET /api/Auth/me`, favoriler, talepler ve chat verilerini kullanır.
+- Alıcı kayıt sonrası profilini `GET /api/Profil/alici` ve `PUT /api/Profil/alici` uçlarıyla görüntüleyip güncelleyebilir.
 
 ### 6.3 Login
 
@@ -663,7 +679,10 @@ Response `data`:
   "phoneNumber": "+905551112233",
   "role": "SATICI",
   "roles": ["SATICI", "ALICI"],
-  "emailConfirmed": true
+  "emailConfirmed": true,
+  "sehir": "Ardahan",
+  "ilce": "Posof",
+  "magazaAdi": "Posof Organik"
 }
 ```
 
@@ -867,9 +886,12 @@ Response `data`:
   "adres": "Posof Yayla Yolu 14",
   "sehir": "Ardahan",
   "ilce": "Posof",
+  "aciklama": "Ailemiz 3 kusaktir Posof yaylalarinda uretim yapmaktadir.",
+  "kapakResimUrl": "/uploads/saticilar/seller-user-id/kapak.jpg",
   "kayitTarihi": "2025-09-03T09:00:00Z",
   "aktifMi": true,
   "dogrulanmisSatici": true,
+  "adminDogrulamaDurumu": null,
   "email": "mehmet@demo.yoremio.local",
   "userName": "mehmet@demo.yoremio.local",
   "phoneNumber": "+905301000002"
@@ -878,8 +900,8 @@ Response `data`:
 
 UI alanları:
 
-- Mağaza adı, vergi no, adres, şehir, ilçe
-- Aktif/doğrulanmış rozetleri
+- Mağaza adı, vergi no, adres, şehir, ilçe, mağaza açıklaması/hikayesi, özel kapak görseli
+- Aktif/doğrulanmış rozetleri (`adminDogrulamaDurumu`: `true`/`false`/`null`)
 - İletişim bilgileri
 
 ### 7.2 Satıcı Profil Güncelle
@@ -888,22 +910,15 @@ UI alanları:
 
 Auth: `SATICI`
 
-Body:
+Content-Type: Hem `application/json` hem de kapak fotoğrafı yüklenecekse `multipart/form-data` desteklenir.
 
-```json
-{
-  "magazaAdi": "Yeni Mağaza Adı",
-  "adres": "Yeni adres",
-  "sehir": "Ardahan",
-  "ilce": "Merkez",
-  "phoneNumber": "+905301000099"
-}
-```
-
-Validasyon:
+Form / JSON alanları:
 
 - `magazaAdi`: opsiyonel, gönderilirse minimum 3 karakter
-- `phoneNumber`: opsiyonel, phone format validasyonu
+- `adres`, `sehir`, `ilce`: opsiyonel
+- `aciklama`: opsiyonel, max 1000 karakter (mağaza hikayesi)
+- `phoneNumber`: opsiyonel, telefon format validasyonu
+- `kapakResim`: opsiyonel (`multipart/form-data` file, max 5 MB, geçerli `image/` dosya imzası zorunlu)
 
 Response:
 
@@ -973,6 +988,98 @@ UI kullanimi:
 - Rozet icin `dogrulanmisSatici`, sosyal kanit icin `ortalamaPuan`, `toplamYorum`, `toplamFavori`.
 - `kapakResimUrl` de urun medyasi gibi relative veya absolute olabilir; `resolveMediaUrl` helper'i kullanilmalidir.
 
+### 7.5 Public Satıcı Vitrin Özeti
+
+`GET /api/Profil/satici/{saticiId}`
+
+Auth: Public (`AllowAnonymous`)
+
+Mantık:
+
+- Tek bir satıcının public mağaza özetini (`SaticiOzetDto`) döner; `vergiNo`, `iban`, `telefon` gibi özel alanları içermez.
+- Satıcı bulunamazsa `404` döner.
+
+Response örneği:
+
+```json
+{
+  "success": true,
+  "message": "Satici ozeti getirildi.",
+  "data": {
+    "kullaniciId": "seller-user-id",
+    "magazaAdi": "Posof Organik",
+    "aciklama": "Ardahan Posof yaylalarından katkısız bal ve süt ürünleri.",
+    "sehir": "Ardahan",
+    "ilce": "Posof",
+    "dogrulanmisSatici": true,
+    "paketTuru": "UCRETSIZ",
+    "takipciSayisi": 42,
+    "urunSayisi": 12,
+    "ortalamaPuan": 4.8,
+    "toplamYorum": 34,
+    "toplamFavori": 89,
+    "guvenSkoru": 92.5,
+    "kapakResimUrl": "/uploads/saticilar/posof-kapak.jpg",
+    "vitrinUrunId": 42
+  },
+  "traceId": "..."
+}
+```
+
+### 7.6 Alıcı Profilim ve Güncelleme
+
+`GET /api/Profil/alici`
+
+Auth: `ALICI`
+
+Not:
+
+- Eski kayıtlı alıcıların `AliciProfili` satırı henüz yoksa backend otomatik varsayılan satır oluşturup döner.
+
+Response `data`:
+
+```json
+{
+  "kullaniciId": "buyer-user-id",
+  "userName": "alici_ayse",
+  "email": "alici@example.com",
+  "phoneNumber": "05551112233",
+  "sehir": "İstanbul",
+  "ilce": "Kadıköy",
+  "adres": "Moda Cad. No: 12",
+  "favoriKategori": "Kahvaltılık"
+}
+```
+
+`PUT /api/Profil/alici`
+
+Auth: `ALICI`
+
+Request:
+
+```json
+{
+  "userName": "alici_ayse",
+  "phoneNumber": "05551112233",
+  "sehir": "İstanbul",
+  "ilce": "Kadıköy",
+  "adres": "Moda Cad. No: 12",
+  "favoriKategori": "Kahvaltılık"
+}
+```
+
+Not:
+
+- `userName` güncellendiğinde ürün yorumları, puan listeleri (`PuanDto.kullaniciAdi`) ve taleplerdeki `aliciAdi` görünen adı otomatik güncellenir.
+- `sehir` ve `ilce` bilgisi `GET /api/Urun/onerilen` akışındaki kişiselleştirilmiş öneri sıralamasında önceliklendirme için kullanılır.
+
+### 7.7 Satıcı Takibi ve Yeni Ürün/Hasat Bildirimleri
+
+- `POST /api/Profil/satici/{saticiId}/takip` (`ALICI`): Üreticiyi takip eder (body opsiyonel `{ "bildirimAcikMi": true }`).
+- `DELETE /api/Profil/satici/{saticiId}/takip` (`ALICI`): Takibi bırakır.
+- `GET /api/Profil/takip-edilenler` (`ALICI`): Takip edilen üreticilerin `SaticiOzetDto` listesini döner.
+- Üretici yeni aktif ürün eklediğinde veya stok güncellerken yeni hasat işaretlediğinde takipçilere otomatik `URUN` / `HASAT` bildirimi gider.
+
 ## 8. Kategori API
 
 Kategori modeli:
@@ -981,9 +1088,12 @@ Kategori modeli:
 {
   "id": 1,
   "adi": "Kahvaltılık",
-  "aciklama": "Bal, reçel, yumurta ve kahvaltılık ürünler"
+  "aciklama": "Bal, reçel, yumurta ve kahvaltılık ürünler",
+  "urunSayisi": 8
 }
 ```
+
+Not: `urunSayisi`, ilgili kategorideki aktif (`AktifMi = true`) ürün sayısını verir.
 
 ### 8.1 Kategori Listesi
 
@@ -1072,9 +1182,19 @@ UI notu:
 {
   "id": 10,
   "adi": "Yayla Balı",
+  "slug": "yayla-bali",
   "aciklama": "Posof yaylalarından toplanan çiçek balı.",
   "fiyat": 420,
   "stokMiktari": 12,
+  "birimMiktar": "850 g kavanoz",
+  "teslimatSecenekleri": "Soğuk zincir kargo, Yerinden teslim",
+  "yeniHasatMi": true,
+  "goruntulenmeSayisi": 148,
+  "uretimSehir": "Ardahan",
+  "uretimIlce": "Posof",
+  "eldenTeslimVarMi": true,
+  "kargoVarMi": true,
+  "gonderimSehirleri": "Türkiye Geneli",
   "kategoriId": 5,
   "kategoriAdi": "Bal",
   "saticiId": "seller-user-id",
@@ -1120,8 +1240,14 @@ Query params:
 | `saticiId` | string | null | Satıcıya göre filtre. |
 | `sehir` | string | null | Satıcı şehir filtresi, contains mantığı. |
 | `ilce` | string | null | Satıcı ilçe filtresi, contains mantığı. |
+| `uretimSehir` | string | null | Ürünün gerçek menşei/üretim şehri filtresi (satıcı konumundan bağımsız). |
+| `teslimatSehir` | string | null | Hem o şehirdeki yerel satıcıları hem de kargo ile o şehre gönderim yapan uzak üreticileri getirir. |
+| `sadeceEldenTeslim` | bool | false | Elden teslim seçeneği sunan ürünleri getirir. |
+| `sadeceKargolu` | bool | false | Kargo gönderimi sunan ürünleri getirir. |
+| `sadeceYeniHasat` | bool | false | Yalnızca `yeniHasatMi=true` ürünleri getirir. |
 | `sadeceAktif` | bool | true | Aktif ürünleri getirir. |
 | `sadeceStoktaOlanlar` | bool | false | Stok `> 0` ürünleri getirir. |
+| `sadeceDogrulanmisSatici` | bool | false | Yalnızca doğrulanmış satıcıların ürünlerini getirir. |
 | `minOrtalamaPuan` | double | null | Ortalama puan alt limiti. |
 | `sort` | string | newest | Sıralama. |
 | `page` | int | 1 | 1'den küçükse 1 yapılır. |
@@ -1129,11 +1255,13 @@ Query params:
 
 `sort` değerleri:
 
+- `relevance` (teslimat şehrindeki yerel satıcıları ve o şehre gönderenleri öne çıkarır)
 - `price_asc`
 - `price_desc`
 - `name_asc`
 - `name_desc`
 - `top_rated`
+- `most_viewed`
 - `most_reviewed`
 - `most_favorited`
 - `newest`
@@ -1358,6 +1486,20 @@ Auth: `SATICI`
 
 Auth: `SATICI`
 
+### 9.15 Akıllı Konum Bazlı Keşif ve Alternatif Önerileri
+
+`GET /api/Urun/kesfet` (`AllowAnonymous`)
+
+- `GET /api/Urun` ile aynı query parametrelerini (`q`, `teslimatSehir`, `uretimSehir`, `sort=relevance` vb.) alır.
+- Response `data`: `UrunKesfetSonucDto` (`sonuclar: PagedResult<UrunDto>` ve `alternatifler?: AkilliAlternatiflerDto`).
+- Doğrudan sonuç sayısı `0` olduğunda boş sayfa yerine `alternatifler` dolar: `ayniYoredenUrunler`, `sehreGonderimYapanlar`, `stoguTukenenUrunler` (stok alarmı için), `aktifOrtakAlimlar` ve `benimIcinBulOnerisi` (`POST /api/Talep/pazar` çağrısı için hazır bağlam).
+
+### 9.16 Toplu Stok/Fiyat/Hasat Güncelleme, Fiyat Alarmı ve Stok Alarmı
+
+- `PATCH /api/Urun/toplu-stok` (`SATICI`): Body `{ "kalemler": [{ "urunId": 10, "stokMiktari": 25, "fiyat": 390, "yeniHasatMi": true }] }`. Fiyat düşüşünde `FIYAT_ALARMI`, stok `0 -> >0` geçişinde `STOK_ALARMI` bildirimlerini otomatik tetikler.
+- `POST /api/Urun/{urunId}/fiyat-alarmi` (`ALICI`, body `{ "hedefFiyat": 380 }`), `DELETE /api/Urun/{urunId}/fiyat-alarmi`, `GET /api/Urun/fiyat-alarmlarim`.
+- `POST /api/Urun/{urunId}/stok-alarmi` (`ALICI`), `DELETE /api/Urun/{urunId}/stok-alarmi`, `GET /api/Urun/stok-alarmlarim`.
+
 ## 10. Puan API
 
 ### 10.1 Puan Ver / Güncelle
@@ -1384,6 +1526,7 @@ Mantık:
 
 - Aynı alıcı aynı ürüne tekrar puan verirse mevcut puan güncellenir.
 - Ürün yoksa veya aktif değilse hata döner.
+- Satıcı kendi ürününe puan veremez (`400 Bad Request`).
 
 Response:
 
@@ -1392,7 +1535,8 @@ Response:
   "success": true,
   "message": "Puan kaydedildi.",
   "data": {
-    "ortalama": 5
+    "ortalama": 5,
+    "urunOrtalama": 4.67
   },
   "traceId": "..."
 }
@@ -1400,8 +1544,8 @@ Response:
 
 UI notu:
 
-- Bu endpoint response'undaki `data.ortalama` mevcut implementasyonda kaydedilen/güncellenen puan değerini temsil eder.
-- Ürünün gerçek ortalamasını göstermek için `GET /api/Puan/ortalama/{urunId}` veya `UrunDto.ortalamaPuan` kullanılmalıdır.
+- Geriye dönük uyumluluk için `data.ortalama` kaydedilen/güncellenen puan değerini döndürmeye devam eder.
+- Ürünün güncel genel ortalaması aynı response içindeki `data.urunOrtalama` alanından (veya `GET /api/Puan/ortalama/{urunId}` / `UrunDto.ortalamaPuan` üzerinden) alınabilir.
 
 ### 10.2 Ürün Puanları
 
@@ -1417,6 +1561,7 @@ Response `data`:
     "id": 1,
     "urunId": 10,
     "kullaniciId": "buyer-user-id",
+    "kullaniciAdi": "ayse_alici",
     "puanDegeri": 5,
     "puanTarihi": "2026-03-05T08:00:00Z"
   }
@@ -1531,14 +1676,17 @@ Response `data`:
 ```json
 {
   "yorumYapabilir": false,
+  "puanlayabilir": false,
+  "mevcutPuan": null,
   "sebep": "Yorum yapabilmek icin bu urunle ilgili kabul edilmis bir talebiniz olmalidir."
 }
 ```
 
 Not:
 
-- UI yorum formunu acmadan once bu endpoint ile formu aktif/pasif gosterebilir.
-- `yorumYapabilir=true` ise `sebep` bos donebilir.
+- UI yorum formunu açmadan önce bu endpoint ile hem yorum (`yorumYapabilir`) hem puanlama (`puanlayabilir`, `mevcutPuan`) butonlarını yönetebilir.
+- `yorumYapabilir=true` ise `sebep` boş dönebilir.
+- Kullanıcının ürün için kabul edilmiş bir talebi varsa `puanlayabilir=true` döner; daha önce puan vermişse mevcut puanı `mevcutPuan` alanında gelir.
 
 ## 12. Talep API
 
@@ -1547,9 +1695,23 @@ Not:
 ```json
 {
   "id": 1,
+  "talepTuru": "URUN",
+  "talepTipi": "BIREYSEL",
   "aliciId": "buyer-user-id",
+  "aliciAdi": "alici_ayse",
   "urunId": 10,
   "urunAdi": "Yayla Balı",
+  "arananUrunAdi": null,
+  "kategoriId": 5,
+  "kategoriAdi": "Bal",
+  "teslimatSehir": "İstanbul",
+  "tercihEdilenSehirler": "Ardahan, Kars",
+  "birim": "kg",
+  "hedefBirimFiyat": 390,
+  "sonTeklifTarihi": "2026-03-17T08:00:00Z",
+  "aliciGerceklestiOnayi": null,
+  "saticiGerceklestiOnayi": null,
+  "eslesenSaticiSayisi": 0,
   "urunResimUrl": "/demo-media/yayla-bali/resimler/1.jpg",
   "urunFiyat": 420,
   "saticiId": "seller-user-id",
@@ -1560,6 +1722,7 @@ Not:
   "not": "Toplu alım için fiyat rica ederim.",
   "durum": "ACIK",
   "olusturmaTarihi": "2026-03-10T08:00:00Z",
+  "guncellemeTarihi": "2026-03-10T14:00:00Z",
   "teklifler": [
     {
       "id": 5,
@@ -1594,6 +1757,7 @@ Body:
 Validasyon:
 
 - `urunId`: 1 veya daha büyük, ürün var ve aktif olmalı
+- Satıcı kendi ürünü için talep oluşturamaz (`400 Bad Request`)
 - `miktar`: 1-100000
 - `not`: opsiyonel, max 1000 karakter
 
@@ -1603,26 +1767,35 @@ Response:
 
 ### 12.3 Alıcı Taleplerim
 
-`GET /api/Talep/benim`
+`GET /api/Talep/benim?durum=ACIK&page=1&pageSize=20`
 
 Auth: `ALICI`
 
+Query parametreleri (opsiyonel):
+
+- `durum`: `ACIK`, `BEKLEMEDE`, `KABUL_EDILDI`, `REDDEDILDI`
+- `page` (1+): Verilirse sayfalı yanıt döner
+- `pageSize` (1..100): Sayfa boyutu
+
 Response:
 
-- `data`: `TalepDto[]`
+- `page` veya `pageSize` verilmezse: `data`: `TalepDto[]` (geriye dönük uyumlu)
+- `page` veya `pageSize` verilirse: `data`: `PagedResult<TalepDto>` (`items`, `totalCount`, `page`, `pageSize`, `totalPages`)
 
 UI kullanımı:
 
-- Taleplerim listesi
-- Talep kartinda urun gorseli, fiyat, satici magazasi ve lokasyon bilgisi
+- Taleplerim listesi ve durum sekmeleri (`durum` filtresi)
+- Talep kartında ürün görseli, fiyat, satıcı mağazası ve lokasyon bilgisi
 - Talep detayında teklifler
 - Teklif kabul aksiyonu
 
 ### 12.4 Satıcıya Gelen Talepler
 
-`GET /api/Talep/satici`
+`GET /api/Talep/satici?durum=ACIK&page=1&pageSize=20`
 
 Auth: `SATICI`
+
+Query parametreleri (opsiyonel): `durum`, `page`, `pageSize`
 
 Mantık:
 
@@ -1630,7 +1803,8 @@ Mantık:
 
 Response:
 
-- `data`: `TalepDto[]`
+- `page` veya `pageSize` verilmezse: `data`: `TalepDto[]` (geriye dönük uyumlu)
+- `page` veya `pageSize` verilirse: `data`: `PagedResult<TalepDto>`
 
 ### 12.5 Teklif Ver / Teklifi Güncelle
 
@@ -1679,6 +1853,59 @@ Response:
 
 - `data`: güncel `TalepDto`
 
+### 12.6.1 Teklif Reddet
+
+`POST /api/Talep/teklif/{teklifId}/red`
+
+Auth: `ALICI`
+
+Mantık:
+
+- Sadece talebi oluşturan alıcı teklifi reddedebilir.
+- Talep `ACIK` olmalı ve teklif durumu `BEKLEMEDE` olmalıdır.
+- Teklif `RED` durumuna geçer; talep diğer tekliflere açık (`ACIK`) kalmaya devam eder.
+
+Response:
+
+- `data`: güncel `TalepDto`
+
+### 12.6.2 Talep İptal Et
+
+`POST /api/Talep/{talepId}/iptal`
+
+Auth: `ALICI`
+
+Mantık:
+
+- Sadece talebi oluşturan alıcı talebini iptal edebilir.
+- Sadece `ACIK` durumdaki talepler iptal edilebilir (`ANLASILDI` veya zaten `IPTAL` olan talepte `400 Bad Request`).
+- Talep `IPTAL` olur; henüz sonuçlanmamış (`BEKLEMEDE`) teklifler otomatik `RED` durumuna çekilir.
+
+Response:
+
+- `data`: güncel `TalepDto`
+
+### 12.6.3 Talep Detayı
+
+`GET /api/Talep/{talepId}`
+
+Auth: `ALICI` veya `SATICI`
+
+Mantık:
+
+- Yalnızca ilgili talebin alıcısı, ürün satıcısı veya açık pazar talebinde eşleşen/teklif veren satıcı erişebilir (`403 Forbidden`, bulunamazsa `404 Not Found`).
+
+Response:
+
+- `data`: `TalepDto`
+
+### 12.6.4 Akıllı Açık Pazar Talebi ("Benim İçin Bul") ve Tekrar/Onay Uçları
+
+- `POST /api/Talep/pazar` (`ALICI`): Belirli bir ürün seçmeden talep ilanı açar (`arananUrunAdi`, `kategoriId`, `miktar`, `birim`, `talepTipi`: `BIREYSEL` | `KURUMSAL`, `teslimatSehir`, `tercihEdilenSehirler`, `hedefBirimFiyat`, `sonTeklifTarihi`). Akıllı Üretici Eşleştirme motoru uygun satıcıları skorlayıp `TalepEslesme` kaydeder ve yalnızca eşleşen satıcılara `ACIK_TALEP` bildirimi gönderir.
+- `GET /api/Talep/pazar` (`SATICI`): Satıcı için akıllı eşleşmiş ve açık pazar taleplerini sayfalı (`durum`, `teslimatSehir`, `page`, `pageSize`) döner.
+- `POST /api/Talep/{talepId}/tekrarla` (`ALICI`): Geçmiş ürün veya açık pazar talebini tek dokunuşla yeni `ACIK` talep olarak kopyalar.
+- `POST /api/Talep/{talepId}/anlasma-onayi` (`ALICI` veya `SATICI`): `ANLASILDI` aşamasındaki talep için platform dışı teslimat/anlaşma gerçekleşme teyidi (`{ "gerceklestiMi": true }`) kaydeder.
+
 ### 12.7 Yardim/Destek Talebi
 
 `POST /api/Destek/talep`
@@ -1713,6 +1940,26 @@ Not:
 - `konu` ve `mesaj` zorunludur; diger alanlar opsiyoneldir.
 - Talep backend tarafinda loglanir ve takip icin `talepId` dondurulur.
 
+### 12.8 Yöremio Ortak Alım API
+
+Bölgesel toplu sipariş organizasyonu (ör. Ardahan üreticisinden Bursa teslimatına ortak alım):
+
+- `GET /api/OrtakAlim?hedefSehir=&menseiSehir=&q=&durum=&page=1&pageSize=12` (`AllowAnonymous`): Ortak alım kampanyalarını listeler (`soğukZincirGerekliMi`, `teslimatKosullari`, `iptalKosullari`, `minimumKatilimci`, `mevcutKatilimci`, `toplamTalepMiktari`).
+- `GET /api/OrtakAlim/{id}` (`AllowAnonymous`): Ortak alım detayını döner.
+- `POST /api/OrtakAlim` (`Authorize` - `SATICI` veya `ALICI`): Satıcı açarsa doğrudan `ACIK`, alıcı mevcut/hedef satıcı için önerirse `ONAY_BEKLIYOR` olarak başlar ve satıcıya `ORTAK_ALIM` bildirimi gider.
+- `POST /api/OrtakAlim/{id}/onayla` (`SATICI`): Alıcı tarafından önerilen `ONAY_BEKLIYOR` ortak alımı onaylar ve `ACIK` duruma geçirir.
+- `POST /api/OrtakAlim/{id}/katil` (`ALICI`): Katılım sağlar (`{ "katilimMiktari": 2, "not": "..." }`); katılımcı sayısı `minimumKatilimci` hedefine ulaştığında durum otomatik `HEDEF_TAMAMLANDI` olur.
+- `DELETE /api/OrtakAlim/{id}/katil` (`ALICI`): Katılımı iptal eder.
+- `PATCH /api/OrtakAlim/{id}/durum` (`SATICI`): `TESLIM_EDILDI` veya `IPTAL` durum güncellemesi yapar; katılımcılara bildirim gönderir.
+
+### 12.9 Şehrime Gelen Ürünler (Planlı Gönderim API)
+
+Üreticilerin belirli şehirlere planladığı sevkiyat tarihlerini duyurması için:
+
+- `GET /api/PlanliGonderim?hedefSehir=&menseiSehir=&saticiId=&take=20` (`AllowAnonymous`): Yaklaşan planlı şehir sevkiyatlarını (`gonderimTarihi`, `sonTalepTarihi`, `sogukZincirVarMi`, `tahminiUrunNotu`) listeler; `GET /api/Urun/kesfet` alternatiflerinde de döner.
+- `POST /api/PlanliGonderim` (`SATICI`): Yeni planlı gönderim oluşturur ve takipçilere `GONDERIM_PLANI` bildirimi gönderir.
+- `DELETE /api/PlanliGonderim/{id}` (`SATICI`): Planlı gönderimi iptal/pasif eder.
+
 ## 13. Chat API
 
 ### 13.1 Chat DTO'ları
@@ -1724,12 +1971,18 @@ Not:
   "userId": "other-user-id",
   "userName": "other@example.com",
   "email": "other@example.com",
+  "magazaAdi": "Posof Organik",
   "lastMessage": "Merhaba, ürün hala stokta mı?",
   "lastSenderId": "other-user-id",
   "lastMessageAt": "2026-06-15T10:20:30Z",
+  "lastUrunId": 10,
+  "lastUrunAdi": "Yayla Balı",
+  "lastTalepId": null,
   "unreadCount": 2
 }
 ```
+
+> Not: `magazaAdi` alanı karşı taraf bir satıcı profiline sahipse mağaza adını döner; değilse `null` olur.
 
 `ChatMessageDto`:
 
@@ -1738,6 +1991,9 @@ Not:
   "id": 123,
   "senderId": "sender-user-id",
   "receiverId": "receiver-user-id",
+  "urunId": 10,
+  "urunAdi": "Yayla Balı",
+  "talepId": null,
   "message": "Merhaba, ürün hala stokta mı?",
   "sentAt": "2026-06-15T10:20:30Z",
   "readAt": null,
@@ -1776,7 +2032,7 @@ Response:
 
 ### 13.3 Konuşma Mesajları
 
-`GET /api/Chat/messages/{otherUserId}?page=1&pageSize=50`
+`GET /api/Chat/messages/{otherUserId}?page=1&pageSize=50&urunId=&talepId=`
 
 Auth: Var
 
@@ -1784,6 +2040,8 @@ Query:
 
 - `page`: default 1
 - `pageSize`: default 50, max 100
+- `urunId`: opsiyonel ürün bağlam filtresi
+- `talepId`: opsiyonel talep bağlam filtresi
 
 Mantık:
 
@@ -1805,7 +2063,9 @@ Body:
 
 ```json
 {
-  "message": "Merhaba, ürün hala stokta mı?"
+  "message": "Merhaba, ürün hala stokta mı?",
+  "urunId": 10,
+  "talepId": null
 }
 ```
 
@@ -1881,7 +2141,8 @@ Response:
         "aksiyonUrl": "/talepler/1",
         "olusturmaTarihi": "2026-07-08T13:20:00Z",
         "okunmaTarihi": null,
-        "okunduMu": false
+        "okunduMu": false,
+        "okunmamisSayisi": 1
       }
     ],
     "page": 1,
@@ -1892,6 +2153,8 @@ Response:
   }
 }
 ```
+
+Not: Yeni bildirim üretildiğinde (`TALEP`, `TEKLIF`, `MESAJ`, `DESTEK`, `SISTEM`) `/chathub` üzerinden `NotificationReceived` ve `UnreadNotificationCountUpdated` event'leri anlık gönderilir.
 
 Ek endpointler:
 
@@ -1960,15 +2223,24 @@ Response `data`:
   "pendingOffers": 2,
   "acceptedOffers": 3,
   "rejectedOffers": 1,
-  "unreadMessages": 5
+  "unreadMessages": 5,
+  "totalProductViews": 1420,
+  "unansweredDemands": 2,
+  "matchedOpenMarketDemands": 5,
+  "lowStockProducts": 1,
+  "followerCount": 18,
+  "averageResponseMinutes": 45.5,
+  "verifiedCompletedDeals": 3,
+  "topRequestedProducts": [],
+  "actionSuggestions": []
 }
 ```
 
 UI gorevleri:
 
-- Satici ana panel KPI kartlari.
-- Urun yonetimi tab'lerinde aktif/pasif/stokta yok sayaclari.
-- Talep/teklif badge'leri.
+- Satici ana panel kontrol merkezi KPI kartlari ve aksiyon onerileri.
+- Urun yonetimi tab'lerinde aktif/pasif/stokta yok/dusuk stok sayaclari.
+- Talep/teklif/acik pazar firsat badge'leri.
 - Guven skoru progress/rozet gosterimi.
 - Mesaj merkezi okunmamis sayaci.
 
@@ -1994,15 +2266,34 @@ Response `data`:
   "agreedDemands": 20,
   "totalReviews": 72,
   "totalMessages": 410,
-  "unreadMessages": 12
+  "unreadMessages": 12,
+  "openMarketDemands": 9,
+  "verifiedCompletedDeals": 14,
+  "offerConversionRatePercent": 42.5,
+  "dealAgreementRatePercent": 44.4,
+  "repeatBuyers60Days": 19,
+  "repeatBuyerRatePercent": 38.0
 }
 ```
 
 UI gorevleri:
 
 - Admin ana panel KPI kartlari.
-- Kullanici/satici/urun/moderasyon ekranlarina hizli link kartlari.
+- Kullanici/satici/urun/moderasyon/arz boslugu ekranlarina hizli link kartlari.
 - Operasyonel bos durum ve uyari kararlarinda sayac kaynagi.
+
+### 14.4 Admin Doğrulama, Moderasyon & Arz Boşluğu API
+
+Tüm `/api/Admin/...` uçları yalnızca `ADMIN` rolü ile erişilebilir.
+
+- `GET /api/Admin/talep-bosluklari?limit=20`: Açık pazar taleplerini `(teslimatSehir, arananUrunAdi)` bazında gruplayarak arz boşluklarını (`talepSayisi`, `ortalamaEslesenSaticiSayisi`, `yeterliSaticiYokMu`) raporlar.
+- `GET /api/Admin/kullanicilar?rol=SATICI&search=posof&page=1&pageSize=20`: Sayfalı kullanıcı listesi (`roller`, `saticiDogrulandi`, `saticiAktifMi`, `urunSayisi`).
+- `PATCH /api/Admin/saticilar/{saticiId}/dogrulama`: Satıcı manuel doğrulama kararını ve alt doğrulama statülerini set eder. Body: `{ "dogrulandiMi": true | false | null, "isletmeDogrulandiMi": true, "ureticiDogrulandiMi": true, "not": "..." }`. (Otomatik doğrulama için artık yalnızca vergi no + e-posta yetmez; `isletmeDogrulandiMi` ve `ureticiDogrulandiMi` de `true` olmalıdır.)
+- `PATCH /api/Admin/saticilar/{saticiId}/durum`: Satıcıyı aktif/pasif yapar ve ilgili satıcıya bildirim gönderir. Body: `{ "aktifMi": false, "aciklama": "..." }`.
+- `GET /api/Admin/urunler?aktifMi=&saticiId=&search=&page=1&pageSize=20`: Tüm aktif/pasif ürünleri admin moderasyonu için sayfalı döner.
+- `PATCH /api/Admin/urunler/{urunId}/durum`: Uygunsuz ürünü pasife/aktife alır ve satıcıya bildirim gönderir. Body: `{ "aktifMi": false, "aciklama": "..." }`.
+- `GET /api/Admin/yorumlar?aktifMi=&urunId=&search=&page=1&pageSize=20`: Tüm aktif/gizli yorumları listeler.
+- `PATCH /api/Admin/yorumlar/{yorumId}/durum`: Uygunsuz yorumu soft-hide (`aktifMi: false`) yapar veya yeniden yayınlar; sahibine bildirim gönderir. Body: `{ "aktifMi": false, "aciklama": "..." }`.
 
 ## 15. SignalR Chat Hub
 
@@ -2038,6 +2329,7 @@ Client -> Server methodları:
 | Method | Parametreler | Açıklama |
 | --- | --- | --- |
 | `SendMessage` | `toUserId`, `message` | Ana canlı mesaj gönderme metodu. |
+| `SendMessageWithContext` | `toUserId`, `message`, `urunId`, `talepId` | Ürün veya talep bağlamı ile canlı mesaj gönderme metodu. |
 | `SendMessageLegacy` | `fromUserId`, `toUserId`, `message` | Eski istemciler için uyumluluk. `fromUserId` token kullanıcısıyla aynı olmalı. |
 | `MarkConversationRead` | `otherUserId` | Konuşmayı okundu işaretler. |
 | `Typing` | `toUserId` | Karşı tarafa typing event gönderir. |
@@ -2054,6 +2346,8 @@ Server -> Client eventleri:
 | `ConversationRead` | `otherUserId`, `markedCount`, `readAtUtc` | Caller'ın okundu işaretleme sonucu. |
 | `MessagesRead` | `readerUserId`, `readAtUtc` | Karşı taraf mesajlarınızı okudu. |
 | `Typing` | `fromUserId` | Karşı kullanıcı yazıyor. |
+| `NotificationReceived` | `BildirimDto` | Yeni bildirim oluştuğunda (`TALEP`, `TEKLIF`, `ACIK_TALEP`, `FIYAT_ALARMI`, `STOK_ALARMI`, `URUN`, `HASAT`, `ORTAK_ALIM`, `GONDERIM_PLANI`, `MESAJ`, `SISTEM`, `DESTEK`) alıcıya canlı payload (`okunmamisSayisi` dahil) gönderilir. |
+| `UnreadNotificationCountUpdated` | `okunmamisSayisi` (`number`) | Okundu işaretleme veya yeni bildirim sonrası güncel okunmamış bildirim sayacı gönderilir. |
 
 Önerilen frontend event setup:
 
@@ -2072,6 +2366,14 @@ connection.on("MessagesRead", (readerUserId, readAtUtc) => {
 
 connection.on("Typing", (fromUserId) => {
   // Kısa süreli typing indicator göster.
+});
+
+connection.on("NotificationReceived", (bildirim) => {
+  // Bildirim zili sayacını bildirim.okunmamisSayisi ile güncelle ve listeye ekle.
+});
+
+connection.on("UnreadNotificationCountUpdated", (count) => {
+  // Header bildirim rozetini anlık güncelle.
 });
 ```
 
@@ -2164,6 +2466,13 @@ Global exception mapping:
 Production ortamında beklenmeyen `500` detayları gizlenir; UI `message` ve `traceId` göstermelidir.
 
 ## 18. Endpoint Özet Tablosu
+
+### Health
+
+| Method | Endpoint | Auth | Rol | Açıklama |
+| --- | --- | --- | --- | --- |
+| `GET` | `/health` | Hayır | - | Uygulama liveness check |
+| `GET` | `/health/ready` | Hayır | - | PostgreSQL readiness check |
 
 ### App
 
@@ -2609,10 +2918,25 @@ Auth ek endpoint:
 
 | Method | Endpoint | Auth | Rol | Açıklama |
 | --- | --- | --- | --- | --- |
+| `GET` | `/api/Profil/alici` | Evet | `ALICI` | Alıcı profilim |
+| `PUT` | `/api/Profil/alici` | Evet | `ALICI` | Alıcı profil güncelle (konum + kullanıcı adı) |
 | `GET` | `/api/Profil/satici` | Evet | `SATICI` | Satıcı profilim |
-| `PUT` | `/api/Profil/satici` | Evet | `SATICI` | Satıcı profil güncelle |
+| `PUT` | `/api/Profil/satici` | Evet | `SATICI` | Satıcı profil güncelle (JSON / multipart `kapakResim`) |
 | `GET` | `/api/Profil/saticilar/one-cikan` | Hayir | - | Ana sayfa icin one cikan saticilar |
+| `GET` | `/api/Profil/satici/{saticiId}` | Hayır | - | Public satıcı vitrin özeti |
 | `GET` | `/api/Profil/satici/{saticiId}/guven-skoru` | Hayır | - | Public satıcı güven skoru |
+
+### Admin
+
+| Method | Endpoint | Auth | Rol | Açıklama |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/Admin/kullanicilar` | Evet | `ADMIN` | Kullanıcı listesi (rol, arama, sayfalama) |
+| `PATCH` | `/api/Admin/saticilar/{saticiId}/dogrulama` | Evet | `ADMIN` | Satıcı doğrulama rozeti (`true`/`false`/`null`) |
+| `PATCH` | `/api/Admin/saticilar/{saticiId}/durum` | Evet | `ADMIN` | Satıcıyı aktif/pasif yap |
+| `GET` | `/api/Admin/urunler` | Evet | `ADMIN` | Moderasyon ürün listesi |
+| `PATCH` | `/api/Admin/urunler/{urunId}/durum` | Evet | `ADMIN` | Ürünü aktif/pasif yap |
+| `GET` | `/api/Admin/yorumlar` | Evet | `ADMIN` | Moderasyon yorum listesi |
+| `PATCH` | `/api/Admin/yorumlar/{yorumId}/durum` | Evet | `ADMIN` | Yorumu görünür/gizli yap |
 
 ### Kategori
 
@@ -2666,10 +2990,13 @@ Auth ek endpoint:
 | Method | Endpoint | Auth | Rol | Açıklama |
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/Talep` | Evet | `ALICI` | Talep oluştur |
-| `GET` | `/api/Talep/benim` | Evet | `ALICI` | Alıcı talepleri |
-| `GET` | `/api/Talep/satici` | Evet | `SATICI` | Satıcıya gelen talepler |
+| `GET` | `/api/Talep/{talepId}` | Evet | `ALICI`/`SATICI` | Talep detayı (taraflara özel) |
+| `GET` | `/api/Talep/benim` | Evet | `ALICI` | Alıcı talepleri (`?durum=&page=&pageSize=`) |
+| `GET` | `/api/Talep/satici` | Evet | `SATICI` | Satıcıya gelen talepler (`?durum=&page=&pageSize=`) |
 | `POST` | `/api/Talep/{talepId}/teklif` | Evet | `SATICI` | Teklif ver/güncelle |
 | `POST` | `/api/Talep/teklif/{teklifId}/kabul` | Evet | `ALICI` | Teklif kabul |
+| `POST` | `/api/Talep/teklif/{teklifId}/red` | Evet | `ALICI` | Teklif reddet |
+| `POST` | `/api/Talep/{talepId}/iptal` | Evet | `ALICI` | Talebi iptal et |
 
 ### Destek
 
@@ -2686,6 +3013,15 @@ Auth ek endpoint:
 | `POST` | `/api/Chat/messages/{receiverId}` | Evet | Any | REST mesaj gönder |
 | `POST` | `/api/Chat/messages/{otherUserId}/read` | Evet | Any | Konuşmayı okundu işaretle |
 | SignalR | `/chathub` | Evet | Any | Canlı chat |
+
+### Bildirim
+
+| Method | Endpoint | Auth | Rol | Açıklama |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/Bildirim` | Evet | Any | Kullanıcı bildirim listesi (sayfalı) |
+| `GET` | `/api/Bildirim/okunmamis-sayisi` | Evet | Any | Okunmamış bildirim sayısı |
+| `POST` | `/api/Bildirim/{bildirimId}/okundu` | Evet | Any | Tek bildirimi okundu işaretle |
+| `POST` | `/api/Bildirim/tumunu-okundu` | Evet | Any | Tüm bildirimleri okundu işaretle |
 
 ## 19. UI Tasarım Checklist'i
 
@@ -2712,3 +3048,22 @@ Frontend tarafında özellikle unutulmaması gerekenler:
 - Chat'te REST geçmiş + SignalR canlı eventleri birlikte kullanılmalıdır.
 - Puan sonrası gerçek ortalama için ürün detayını veya ortalama endpointini refresh edin.
 - Talep kabulü ödeme/sipariş değildir; UI metinlerinde "anlaşıldı" olarak konumlandırın.
+
+
+## Hesap kurtarma, destek ve guvenilirlik guncellemesi
+
+Hesap endpointleri:
+
+- POST /api/Auth/forgot-password: email alir; hesap mevcutsa kisa sureli Identity kodu gonderir. Her durumda ayni genel cevabi verir.
+- POST /api/Auth/reset-password: email, code ve newPassword alir. Basarili sifre degisikligi onceki oturumlari gecersiz kilar.
+- POST /api/Auth/change-password: kimlik dogrulama ister; currentPassword ve newPassword alir.
+- POST /api/Auth/logout-all: mevcut JWT ve acik SignalR oturumlarini sonraki islemde gecersiz kilar.
+
+Yeni JWT'ler Identity security stamp ile kontrol edilir. Bu surume geciste eski JWT'lerle yeniden giris gerekir. SignalR metotlari da oturum durumunu tekrar kontrol eder ve kullanici basina dakikada 120 islem siniri uygular. Sinir uygulama ornegi bazindadir.
+
+Destek endpointleri:
+
+- POST /api/Destek/talep: mesaji kalici kaydeder; anonim kullanilabilir ve hiz sinirina tabidir.
+- GET /api/Destek/benim: giris yapan kullanicinin talepleri ve durumlari.
+- GET /api/Destek/yonetim?durum=ACIK&page=1&pageSize=20: yalniz ADMIN.
+- PATCH /api/Destek/{id}/durum: yalniz ADMIN; durum ACIK, ISLEMDE veya COZULDU ve opsiyonel yoneticiNotu. Ic yonetici notlari kullanicilara donmez.

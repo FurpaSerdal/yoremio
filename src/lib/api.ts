@@ -899,6 +899,16 @@ export function createProductFormData(values: ProductFormValues) {
 
 export const yoremioApi = {
   bootstrap: () => request<AppBootstrapDto>("/api/App/bootstrap"),
+  forgotPassword: (email: string) =>
+    request<null>("/api/Auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (email: string, code: string, newPassword: string) =>
+    request<null>("/api/Auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ email, code, newPassword }),
+    }),
   registerBuyer: (values: RegisterBuyerValues) =>
     request<null>("/api/Auth/register/alici", {
       method: "POST",

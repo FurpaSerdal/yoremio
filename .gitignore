@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/artifacts/design-review/
 
 # next.js
 /.next/

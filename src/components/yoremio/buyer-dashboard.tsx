@@ -294,7 +294,7 @@ export function BuyerDashboard({
           {/* Quick Top Action Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-[linear-gradient(120deg,#f5fbf5,#ffffff)] p-4">
             <div>
-              <p className="text-sm font-black text-brand-brown">
+              <p className="text-sm font-bold text-brand-brown">
                 Yeni bir yöresel ürün mü arıyorsun?
               </p>
               <p className="text-xs text-muted-foreground">
@@ -304,7 +304,7 @@ export function BuyerDashboard({
             <Button
               type="button"
               size="sm"
-              className="rounded-xl font-extrabold"
+              className="rounded-xl font-semibold"
               onClick={() => onNavigate("discover")}
             >
               <Compass className="size-4" aria-hidden />
@@ -381,13 +381,13 @@ export function BuyerDashboard({
                           <button
                             type="button"
                             onClick={() => onInspectDemand(demand.id)}
-                            className="truncate text-left text-sm font-black text-brand-brown hover:text-primary hover:underline"
+                            className="truncate text-left text-sm font-bold text-brand-brown hover:text-primary hover:underline"
                           >
                             {demandTitle(demand)}
                           </button>
                           <p className="text-xs font-semibold text-muted-foreground">
                             Miktar: {demand.miktar} · Teklif:{" "}
-                            <span className="font-black text-primary">
+                            <span className="font-bold text-primary">
                               {offer.birimFiyat ? formatPrice(offer.birimFiyat) : "Mesaj Teklifi"}
                             </span>
                           </p>
@@ -401,7 +401,7 @@ export function BuyerDashboard({
                         <Button
                           type="button"
                           size="sm"
-                          className="h-8 rounded-lg text-xs font-extrabold"
+                          className="h-8 rounded-lg text-xs font-semibold"
                           disabled={actionStatus === `offer-accept-${offer.id}`}
                           onClick={() => onAcceptOffer(offer.id)}
                         >
@@ -450,7 +450,7 @@ export function BuyerDashboard({
                   <Button
                     type="button"
                     size="sm"
-                    className="h-8 rounded-lg text-xs font-extrabold"
+                    className="h-8 rounded-lg text-xs font-semibold"
                     onClick={onOpenOpenMarketModal}
                   >
                     <Sparkles className="size-3.5" aria-hidden />
@@ -482,7 +482,7 @@ export function BuyerDashboard({
                       type="button"
                       onClick={() => setDemandFilter(chip.id)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                        "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition",
                         demandFilter === chip.id
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -540,7 +540,7 @@ export function BuyerDashboard({
                               <button
                                 type="button"
                                 onClick={() => onInspectDemand(demand.id)}
-                                className="truncate text-left text-sm font-black text-brand-brown hover:text-primary hover:underline"
+                                className="truncate text-left text-sm font-bold text-brand-brown hover:text-primary hover:underline"
                               >
                                 {demandTitle(demand)}
                               </button>
@@ -573,7 +573,7 @@ export function BuyerDashboard({
                             <Button
                               type="button"
                               size="sm"
-                              className="h-8 rounded-lg text-xs font-extrabold"
+                              className="h-8 rounded-lg text-xs font-semibold"
                               disabled={actionStatus === `offer-accept-${latestOffer.id}`}
                               onClick={() => onAcceptOffer(latestOffer.id)}
                             >
@@ -620,7 +620,7 @@ export function BuyerDashboard({
                             type="button"
                             size="sm"
                             variant="secondary"
-                            className="h-8 rounded-lg text-xs font-extrabold"
+                            className="h-8 rounded-lg text-xs font-semibold"
                             onClick={() => onInspectDemand(demand.id)}
                           >
                             Detay ({demand.teklifler?.length ?? 0})
@@ -682,7 +682,7 @@ export function BuyerDashboard({
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product)}
-                          className="truncate text-left text-sm font-black text-brand-brown hover:text-primary"
+                          className="truncate text-left text-sm font-bold text-brand-brown hover:text-primary"
                         >
                           {product.adi}
                         </button>
@@ -690,7 +690,7 @@ export function BuyerDashboard({
                           {productLocation(product)}
                         </p>
                         <div className="mt-1 flex items-center justify-between">
-                          <span className="text-sm font-black text-primary tabular-nums">
+                          <span className="text-sm font-bold text-primary tabular-nums">
                             {formatPrice(product.fiyat)}
                           </span>
                           <button
@@ -728,7 +728,7 @@ export function BuyerDashboard({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="h-8 bg-white text-xs font-extrabold"
+                    className="h-8 bg-white text-xs font-semibold"
                     onClick={() => onTabChange("profile")}
                   >
                     Profili Tamamla
@@ -774,7 +774,7 @@ export function BuyerDashboard({
                           className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-3"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-black text-brand-brown">
+                            <p className="truncate text-sm font-bold text-brand-brown">
                               {alert.urunAdi}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -815,7 +815,7 @@ export function BuyerDashboard({
                           className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-3"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-black text-brand-brown">
+                            <p className="truncate text-sm font-bold text-brand-brown">
                               {alert.urunAdi}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -857,7 +857,7 @@ export function BuyerDashboard({
                             <button
                               type="button"
                               onClick={() => onOpenStorefront(seller.kullaniciId)}
-                              className="truncate text-left text-sm font-black text-brand-brown hover:text-primary hover:underline"
+                              className="truncate text-left text-sm font-bold text-brand-brown hover:text-primary hover:underline"
                             >
                               {seller.magazaAdi}
                             </button>
@@ -927,7 +927,7 @@ export function BuyerDashboard({
                             </span>
                           </div>
                           <div>
-                            <h3 className="text-sm font-black text-brand-brown">{camp.baslik}</h3>
+                            <h3 className="text-sm font-bold text-brand-brown">{camp.baslik}</h3>
                             {camp.aciklama ? (
                               <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{camp.aciklama}</p>
                             ) : null}
@@ -946,7 +946,7 @@ export function BuyerDashboard({
                             </div>
                           </div>
                           <div className="flex items-center justify-between gap-2 pt-1">
-                            <span className="text-xs font-black text-primary">
+                            <span className="text-xs font-bold text-primary">
                               {camp.birimFiyat > 0
                                 ? `${formatPrice(camp.birimFiyat)} / ${camp.birim || "adet"}`
                                 : "Üretici Onayı Bekleniyor"}
@@ -967,7 +967,7 @@ export function BuyerDashboard({
                                 <Button
                                   type="button"
                                   size="sm"
-                                  className="h-7 rounded-lg text-xs font-extrabold"
+                                  className="h-7 rounded-lg text-xs font-semibold"
                                   onClick={() => onJoinOrtakAlim(camp)}
                                 >
                                   Katıl
@@ -1012,7 +1012,7 @@ export function BuyerDashboard({
                             </Badge>
                           ) : null}
                         </div>
-                        <p className="text-sm font-black text-brand-brown">{ship.baslik}</p>
+                        <p className="text-sm font-bold text-brand-brown">{ship.baslik}</p>
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1 font-bold text-slate-700">
                             <CalendarClock className="size-3.5 text-primary" aria-hidden />
@@ -1270,7 +1270,7 @@ function BuyerOrtakAlimSuggestForm({
       className="mt-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4"
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-black uppercase tracking-wider text-primary">
+        <p className="text-xs font-bold uppercase tracking-wider text-primary">
           Yeni Ortak Alım Önerisi
         </p>
         <button

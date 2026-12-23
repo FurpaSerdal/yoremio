@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { MarketplaceIntro, MarketplaceCategories } from "@/components/yoremio/marketplace-intro";
 import {
   ArrowRight,
   Award,
@@ -13,7 +14,6 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-  Search,
   ShieldCheck,
   Snowflake,
   Sparkles,
@@ -27,7 +27,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   MobileBottomNav,
   PanelHeader,
@@ -36,8 +35,6 @@ import {
   SiteFooter,
 } from "@/components/yoremio/ui-kit";
 import {
-  accountName,
-  getCategoryImage,
   hasRole,
   ortakAlimStatusMeta,
   productImage,
@@ -71,7 +68,7 @@ const workflowSteps = [
     step: "02",
     icon: ClipboardList,
     title: "İhtiyacına Göre Talep Aç",
-    description: "Sepet veya ödeme adımı olmadan istediğin miktarı ve notunu üreticiye ilet.",
+    description: "İstediğin miktarı ve sana özel notunu doğrudan üreticiye ilet.",
     tone: "bg-amber-50 text-amber-700 border-amber-200/80",
   },
   {
@@ -155,21 +152,15 @@ export function HomeScreen({
   onLogout: () => void;
   onRetry: () => void;
 }) {
-  const [heroSearch, setHeroSearch] = useState(query);
 
   const visibleProducts = useMemo(() => {
     const filtered = verifiedOnly ? products.filter((p) => p.saticiDogrulanmis) : products;
-    return filtered.slice(0, 10);
+    return filtered.slice(0, 8);
   }, [products, verifiedOnly]);
 
-  const handleHeroSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    onQueryChange(heroSearch.trim());
-    onNavigate("discover");
-  };
 
   return (
-    <div className="min-h-screen bg-[#f9fbf8] pb-20 text-foreground lg:pb-0">
+    <div className="market-home min-h-screen bg-background pb-20 text-foreground lg:pb-0">
       <PublicHeader
         authUser={authUser}
         sellerProfile={sellerProfile}
@@ -183,233 +174,21 @@ export function HomeScreen({
         onOpenStorefront={onOpenStorefront}
       />
 
-      {/* Editorial Hero Section */}
-      <section className="relative overflow-hidden border-b border-border bg-[#eef5ea]">
-        <div className="absolute inset-0">
-          <Image
-            src="/hero-market-1600.jpg"
-            alt="Yöresel üreticilerden taze doğal ürünler"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-90 sm:object-right"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(108deg,rgba(255,255,255,0.97)_0%,rgba(255,255,255,0.92)_46%,rgba(255,255,255,0.28)_100%)]" />
-        </div>
-
-        <div className="relative mx-auto max-w-[1360px] px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
-          <div className="max-w-2xl animate-fade-up">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3 py-1 text-xs font-extrabold text-primary shadow-xs backdrop-blur-xs">
-              <ShieldCheck className="size-3.5 text-primary" aria-hidden />
-              <span>Aracısız Üretici Pazaryeri</span>
-              {authUser ? (
-                <span className="border-l border-border pl-2 text-brand-brown">
-                  Hoş geldin, {accountName(authUser, sellerProfile)}
-                </span>
-              ) : null}
-            </div>
-
-            <h1 className="mt-4 font-serif text-3xl leading-[1.08] font-bold tracking-tight text-[#11241a] sm:text-5xl lg:text-[3.35rem]">
-              Doğal lezzetler,{" "}
-              <span className="text-primary">aracısız doğallık</span>
-            </h1>
-
-            <p className="mt-4 max-w-xl text-sm leading-6 text-[#36443d] sm:text-base sm:leading-7">
-              Türkiye&apos;nin dört bir yanındaki köy üreticilerini ve coğrafi lezzetleri doğrudan keşfet.
-              Ürünü beğen, miktarını belirtip talep oluştur; üreticiyle teklif ve canlı sohbet üzerinden anlaş.
-            </p>
-
-            {/* Quick Hero Search */}
-            <form
-              onSubmit={handleHeroSearch}
-              className="mt-6 flex flex-col gap-2 rounded-2xl border border-border/90 bg-white/95 p-2 shadow-[0_18px_40px_rgba(16,24,40,0.08)] backdrop-blur-sm sm:flex-row sm:items-center"
-            >
-              <div className="relative flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <Input
-                  value={heroSearch}
-                  onChange={(event) => {
-                    setHeroSearch(event.target.value);
-                    onQueryChange(event.target.value);
-                  }}
-                  placeholder="Ne arıyorsun? (ör. tulum peyniri, yayla balı, Amasya...)"
-                  className="h-11 border-0 bg-transparent pl-10 shadow-none focus-visible:ring-0"
-                />
-              </div>
-              <Button type="submit" size="lg" className="h-11 rounded-xl px-6 font-extrabold">
-                Ürünleri Keşfet
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            </form>
-
-            {/* Quick Action Pills */}
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-full bg-white/90 font-bold"
-                onClick={() => onNavigate("discover")}
-              >
-                <Compass className="size-4 text-primary" aria-hidden />
-                Tüm Ürün Vitrini
-              </Button>
-              {onOpenOpenMarketModal ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full bg-amber-100/95 font-extrabold text-amber-950 hover:bg-amber-200/80"
-                  onClick={onOpenOpenMarketModal}
-                >
-                  <Sparkles className="size-4 text-amber-700" aria-hidden />
-                  Benim İçin Bul (Açık Talep)
-                </Button>
-              ) : null}
-              {!authUser ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="rounded-full font-bold"
-                    onClick={() => onNavigate("seller-register")}
-                  >
-                    <Store className="size-4" aria-hidden />
-                    Üretici Ol & Mağaza Aç
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full bg-white/75 font-bold hover:bg-white"
-                    onClick={() => onNavigate("login")}
-                  >
-                    Demo ile Giriş Yap
-                  </Button>
-                </>
-              ) : hasRole(authUser, "SATICI") ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full font-bold"
-                  onClick={() => onNavigate("seller-product")}
-                >
-                  + Yeni Ürün Ekle
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full font-bold"
-                  onClick={() => onNavigate("buyer")}
-                >
-                  Taleplerim & Mesajlar
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Floating Category Shelf */}
-      <section className="relative z-10 mx-auto -mt-6 max-w-[1360px] px-4 sm:px-6">
-        <div className="rounded-2xl border border-border bg-white p-3.5 shadow-[0_14px_34px_rgba(16,24,40,0.06)] sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-black text-brand-brown sm:text-lg">
-                Kategorilere Göre Keşfet
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Yöresel ürün grubunu seç, üreticilerin güncel vitrinini filtrele.
-              </p>
-            </div>
-            {selectedCategoryId !== null ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-xs font-bold text-primary"
-                onClick={() => onSelectCategory(null)}
-              >
-                Tümünü Göster
-              </Button>
-            ) : null}
-          </div>
-
-          <div className="scroll-shelf flex gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-            <button
-              type="button"
-              onClick={() => onSelectCategory(null)}
-              className={cn(
-                "tactile-press group flex w-20 shrink-0 snap-start flex-col items-center gap-2 rounded-xl border p-2.5 text-center transition-[transform,border-color,background-color,box-shadow] duration-150 sm:w-auto",
-                selectedCategoryId === null
-                  ? "border-primary bg-emerald-50/80 shadow-xs"
-                  : "border-transparent bg-[#f7faf6] hover:border-border hover:bg-white",
-              )}
-            >
-              <div className="grid size-12 place-items-center rounded-full border border-emerald-200 bg-white text-primary shadow-xs transition group-hover:scale-105 sm:size-14">
-                <Sparkles className="size-5" aria-hidden />
-              </div>
-              <span className="line-clamp-2 text-xs font-extrabold text-brand-brown">
-                Tümü
-              </span>
-            </button>
-
-            {categories.map((category, index) => {
-              const active = selectedCategoryId === category.id;
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  onClick={() => onSelectCategory(active ? null : category.id)}
-                  className={cn(
-                    "tactile-press group flex w-20 shrink-0 snap-start flex-col items-center gap-2 rounded-xl border p-2.5 text-center transition-[transform,border-color,background-color,box-shadow] duration-150 sm:w-auto",
-                    active
-                      ? "border-primary bg-emerald-50/80 shadow-xs"
-                      : "border-transparent bg-[#f7faf6] hover:border-border hover:bg-white",
-                  )}
-                >
-                  <div className="relative size-12 overflow-hidden rounded-full border border-border bg-white shadow-xs transition group-hover:scale-105 sm:size-14">
-                    <Image
-                      src={getCategoryImage(category, index)}
-                      alt={category.adi}
-                      fill
-                      sizes="64px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <span className="line-clamp-2 text-xs font-extrabold leading-tight text-brand-brown">
-                    {category.adi}
-                  </span>
-                  {typeof category.urunSayisi === "number" ? (
-                    <span className="rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-bold text-primary tabular-nums">
-                      {category.urunSayisi} ürün
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <main id="main-content" tabIndex={-1}>
+      <MarketplaceIntro query={query} onQueryChange={onQueryChange} onSearch={() => onNavigate("discover")} onNavigate={onNavigate} onOpenDemand={onOpenOpenMarketModal} />
+      <MarketplaceCategories categories={categories} selectedId={selectedCategoryId} onSelect={onSelectCategory} />
 
       {/* Main Content Container */}
-      <div className="mx-auto max-w-[1360px] space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-[1320px] space-y-16 px-5 py-10 sm:px-8 sm:py-14">
         {/* Quick Filter Chips & Product Grid */}
         <section>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-serif text-2xl font-bold text-[#14271c] sm:text-3xl">
-                Öne Çıkan Doğal Ürünler
+              <h2 className="section-title">
+                Yörenin en güzel halleri.
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Gerçek üretici stokları, doğrulanmış değerlendirmeler ve doğrudan talep imkânı.
+                Mevsiminden, yöresinden, doğrudan üreticisinden.
               </p>
             </div>
             <div className="scroll-shelf flex items-center gap-2 overflow-x-auto pb-1.5">
@@ -420,19 +199,19 @@ export function HomeScreen({
                   onSelectSort("newest");
                 }}
                 className={cn(
-                  "shrink-0 snap-start rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
+                  "shrink-0 snap-start rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
                   !verifiedOnly && sort === "newest"
                     ? "border-primary bg-primary text-white shadow-xs"
                     : "border-border bg-white text-muted-foreground hover:border-primary/40",
                 )}
               >
-                Yeni Hasat
+                Yeni gelenler
               </button>
               <button
                 type="button"
                 onClick={() => onToggleVerifiedOnly(!verifiedOnly)}
                 className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
+                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
                   verifiedOnly
                     ? "border-primary bg-primary text-white shadow-xs"
                     : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -445,7 +224,7 @@ export function HomeScreen({
                 type="button"
                 onClick={() => onSelectSort("top_rated")}
                 className={cn(
-                  "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition",
+                  "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
                   sort === "top_rated"
                     ? "border-primary bg-primary text-white"
                     : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -468,7 +247,7 @@ export function HomeScreen({
 
           <div className="mt-5">
             {productsState === "loading" && products.length === 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <div
                     key={idx}
@@ -485,7 +264,7 @@ export function HomeScreen({
               </Card>
             ) : visibleProducts.length === 0 ? (
               <Card className="p-8 text-center">
-                <p className="font-black text-brand-brown">Bu filtrede ürün bulunamadı.</p>
+                <p className="font-bold text-brand-brown">Bu filtrede ürün bulunamadı.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Filtreleri sıfırlayarak tüm yöresel ürünleri listeleyebilirsin.
                 </p>
@@ -502,7 +281,7 @@ export function HomeScreen({
                 </Button>
               </Card>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-6">
                 {visibleProducts.map((product) => (
                   <HomeProductCard
                     key={product.id}
@@ -525,9 +304,9 @@ export function HomeScreen({
 
         {/* Featured Sellers Trust Showcase */}
         {featuredSellers.length > 0 ? (
-          <section>
+          <section id="featured-sellers-section">
             <PanelHeader
-              title="Öne Çıkan Üreticiler & Güven Vitrini"
+              title="İşin kalbindeki üreticiler"
               action="Tüm Mağazaları Keşfet"
               onAction={() => onNavigate("discover")}
             />
@@ -554,12 +333,12 @@ export function HomeScreen({
                         </Badge>
                       ) : null}
                     </div>
-                    <div className="absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-black text-primary shadow-xs tabular-nums">
+                    <div className="absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-primary shadow-xs tabular-nums">
                       Güven {Math.round(seller.guvenSkoru ?? 0)}
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="truncate text-base font-black text-brand-brown">
+                    <h3 className="truncate text-base font-bold text-brand-brown">
                       {seller.magazaAdi}
                     </h3>
                     <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
@@ -574,7 +353,7 @@ export function HomeScreen({
                         type="button"
                         variant="secondary"
                         size="sm"
-                        className="h-8 rounded-lg px-3 text-xs font-extrabold"
+                        className="h-8 rounded-lg px-3 text-xs font-semibold"
                         onClick={() => onOpenStorefront(seller.kullaniciId)}
                       >
                         Vitrini Aç
@@ -592,7 +371,7 @@ export function HomeScreen({
           <section className="rounded-3xl border border-sky-200/80 bg-[linear-gradient(135deg,#f4faff_0%,#ffffff_60%,#f5faf5_100%)] p-5 shadow-xs sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-black text-sky-900">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
                   <Truck className="size-3.5" aria-hidden />
                   Şehrime Gelen Ürünler
                 </span>
@@ -640,7 +419,7 @@ export function HomeScreen({
                           </Badge>
                         ) : null}
                       </div>
-                      <h3 className="mt-2.5 text-sm font-black text-brand-brown">
+                      <h3 className="mt-2.5 text-sm font-bold text-brand-brown">
                         {item.baslik}
                       </h3>
                       {item.aciklama ? (
@@ -653,7 +432,7 @@ export function HomeScreen({
                         <button
                           type="button"
                           onClick={() => onOpenStorefront(item.saticiId)}
-                          className="font-extrabold text-primary hover:underline"
+                          className="font-semibold text-primary hover:underline"
                         >
                           {item.saticiMagazaAdi || "Yöremio Üreticisi"}
                         </button>
@@ -680,7 +459,7 @@ export function HomeScreen({
                           type="button"
                           size="sm"
                           variant="secondary"
-                          className="h-7 rounded-lg px-2.5 text-[11px] font-extrabold"
+                          className="h-7 rounded-lg px-2.5 text-[11px] font-semibold"
                           onClick={() => onOpenStorefront(item.saticiId)}
                         >
                           Vitrini Gör
@@ -697,7 +476,7 @@ export function HomeScreen({
                   <button
                     type="button"
                     onClick={onOpenOpenMarketModal}
-                    className="font-black text-primary underline"
+                    className="font-bold text-primary underline"
                   >
                     Benim İçin Bul ile talep açabilirsin.
                   </button>
@@ -742,7 +521,7 @@ export function HomeScreen({
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="mt-2.5 text-sm font-black text-brand-brown">
+                      <h3 className="mt-2.5 text-sm font-bold text-brand-brown">
                         {campaign.baslik}
                       </h3>
                       {campaign.urunAdi ? (
@@ -777,7 +556,7 @@ export function HomeScreen({
 
                     <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
                       <div>
-                        <span className="text-sm font-black text-primary tabular-nums">
+                        <span className="text-sm font-bold text-primary tabular-nums">
                           {campaign.birimFiyat > 0
                             ? `${formatPrice(campaign.birimFiyat)} / ${campaign.birim || "adet"}`
                             : "Teklif Bekleniyor"}
@@ -791,7 +570,7 @@ export function HomeScreen({
                           type="button"
                           size="sm"
                           variant="default"
-                          className="h-8 rounded-lg px-3 text-xs font-extrabold"
+                          className="h-8 rounded-lg px-3 text-xs font-semibold"
                           onClick={() => onJoinOrtakAlim(campaign)}
                         >
                           Katıl
@@ -806,15 +585,15 @@ export function HomeScreen({
         ) : null}
 
         {/* How It Works Presentation Strip */}
-        <section className="rounded-3xl border border-emerald-200/70 bg-[linear-gradient(135deg,#f4faf2_0%,#ffffff_55%,#fffaf0_100%)] p-5 shadow-[0_14px_34px_rgba(0,107,53,0.05)] sm:p-8">
+        <section className="workflow-section rounded-3xl p-6 sm:p-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-primary">
                 <Award className="size-3.5" aria-hidden />
                 Yöremio Nasıl Çalışır?
               </span>
               <h2 className="mt-2 font-serif text-2xl font-bold text-[#14271c] sm:text-3xl">
-                Sepet Yok, Aracı Yok — 4 Adımda Doğrudan Anlaşma
+                İyi bir tanışmayla başlar.
               </h2>
             </div>
             <Button
@@ -845,11 +624,11 @@ export function HomeScreen({
                     >
                       <Icon className="size-5" aria-hidden />
                     </span>
-                    <span className="font-serif text-2xl font-black text-muted-foreground/30 tabular-nums">
+                    <span className="font-serif text-2xl font-bold text-muted-foreground/30 tabular-nums">
                       {item.step}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-black text-brand-brown">{item.title}</h3>
+                  <h3 className="mt-3 text-base font-bold text-brand-brown">{item.title}</h3>
                   <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
                     {item.description}
                   </p>
@@ -863,11 +642,11 @@ export function HomeScreen({
         <section className="grid gap-4 lg:grid-cols-2">
           <Card className="relative overflow-hidden rounded-3xl border-emerald-200/80 bg-white p-5 shadow-xs sm:p-7">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-primary">
                 <UserRound className="size-3.5" aria-hidden />
                 Alıcılar İçin Şeffaf Deneyim
               </span>
-              <span className="text-xs font-extrabold text-muted-foreground">Doğrudan Erişim</span>
+              <span className="text-xs font-semibold text-muted-foreground">Doğrudan Erişim</span>
             </div>
             <h3 className="mt-3 font-serif text-xl font-bold text-[#14271c] sm:text-2xl">
               Aradığın Ürünü Özelleştirerek Talep Et
@@ -879,7 +658,7 @@ export function HomeScreen({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl font-extrabold"
+                className="rounded-xl font-semibold"
                 onClick={() => onNavigate("discover")}
               >
                 Ürünlere Göz At
@@ -900,11 +679,11 @@ export function HomeScreen({
 
           <Card className="relative overflow-hidden rounded-3xl border-amber-200/80 bg-[linear-gradient(135deg,#fffef9_0%,#f7fbf6_100%)] p-5 shadow-xs sm:p-7">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
                 <Store className="size-3.5" aria-hidden />
                 Yerel Üreticiler İçin Vitrin
               </span>
-              <span className="text-xs font-extrabold text-muted-foreground">Güven Puanlı Mağaza</span>
+              <span className="text-xs font-semibold text-muted-foreground">Güven Puanlı Mağaza</span>
             </div>
             <h3 className="mt-3 font-serif text-xl font-bold text-[#14271c] sm:text-2xl">
               Fotoğraf, Video ve Tekliflerle Satışını Yönet
@@ -917,7 +696,7 @@ export function HomeScreen({
                 <Button
                   type="button"
                   size="sm"
-                  className="rounded-xl font-extrabold"
+                  className="rounded-xl font-semibold"
                   onClick={() => onNavigate("seller")}
                 >
                   Satıcı Paneline Git
@@ -927,7 +706,7 @@ export function HomeScreen({
                   type="button"
                   size="sm"
                   variant="secondary"
-                  className="rounded-xl font-extrabold"
+                  className="rounded-xl font-semibold"
                   onClick={() => onNavigate("seller-register")}
                 >
                   Mağazanı Hemen Aç
@@ -938,7 +717,8 @@ export function HomeScreen({
         </section>
       </div>
 
-      <PromiseBar />
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8"><PromiseBar /></div>
+      </main>
       <SiteFooter onNavigate={onNavigate} authUser={authUser} />
       <MobileBottomNav
         activeScreen="home"
@@ -966,8 +746,8 @@ function HomeProductCard({
   onFavorite: () => void;
 }) {
   return (
-    <Card className="hover-lift group flex h-full flex-col overflow-hidden rounded-2xl border-border/90 bg-white">
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#f2f5f0]">
+    <Card className="home-product-card hover-lift group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-white shadow-none">
+      <div className="relative aspect-[1.13] overflow-hidden rounded-2xl bg-[#f2f5f0]">
         <button type="button" onClick={onOpen} className="block size-full text-left active:opacity-90">
           <Image
             src={productImage(product)}
@@ -980,13 +760,13 @@ function HomeProductCard({
 
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
           {product.saticiDogrulanmis ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-black text-primary shadow-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-primary shadow-xs">
               <ShieldCheck className="size-3" aria-hidden />
               Doğrulanmış
             </span>
           ) : null}
           {product.yeniHasatMi ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
               Yeni Hasat
             </span>
           ) : null}
@@ -997,7 +777,7 @@ function HomeProductCard({
             </span>
           ) : null}
           {product.stokMiktari > 0 && product.stokMiktari <= 5 ? (
-            <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+            <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
               Son {product.stokMiktari}
             </span>
           ) : null}
@@ -1018,9 +798,9 @@ function HomeProductCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-3 sm:p-3.5">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <button type="button" onClick={onOpen} className="text-left">
-          <h3 className="line-clamp-2 text-sm font-black leading-snug text-brand-brown group-hover:text-primary sm:text-[15px]">
+          <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-primary">
             {product.adi}
           </h3>
         </button>
@@ -1044,10 +824,10 @@ function HomeProductCard({
 
         <div className="mt-auto pt-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-base font-black text-primary tabular-nums sm:text-lg">
+            <span className="text-base font-bold text-primary tabular-nums sm:text-lg">
               {formatPrice(product.fiyat)}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 tabular-nums">
               <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden />
               {(product.ortalamaPuan ?? 0).toFixed(1)}
             </span>
@@ -1058,9 +838,9 @@ function HomeProductCard({
             variant="secondary"
             size="sm"
             onClick={onOpen}
-            className="mt-2.5 h-8 w-full rounded-xl text-xs font-extrabold"
+            className="mt-2.5 h-8 w-full rounded-xl text-xs font-semibold"
           >
-            İncele & Talep Aç
+            Ürünü keşfet
           </Button>
         </div>
       </div>

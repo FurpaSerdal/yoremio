@@ -228,7 +228,7 @@ export function YoremioProfilePage() {
         <div className="mx-auto grid min-h-[60vh] max-w-xl place-items-center px-4 text-center">
           <Card className="p-5 sm:p-6">
             <UserRound className="mx-auto size-9 text-primary" aria-hidden />
-            <h1 className="mt-4 text-2xl font-black text-brand-brown">
+            <h1 className="mt-4 text-2xl font-bold text-brand-brown">
               Profil için giriş gerekli
             </h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -249,7 +249,7 @@ export function YoremioProfilePage() {
         <div className="mx-auto grid min-h-[60vh] max-w-xl place-items-center px-4 text-center">
           <Card className="p-5 sm:p-6">
             <ShieldCheck className="mx-auto size-9 text-primary" aria-hidden />
-            <h1 className="mt-4 text-2xl font-black text-brand-brown">
+            <h1 className="mt-4 text-2xl font-bold text-brand-brown">
               Profil yüklenemedi
             </h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -266,7 +266,7 @@ export function YoremioProfilePage() {
 
   return (
     <ProfileShell onLogout={logout}>
-      <main className="mx-auto max-w-[1360px] px-3 py-5 sm:px-5 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1360px] px-3 py-5 sm:px-5 sm:py-8">
         <Card className="overflow-hidden border-white/70 bg-white/94">
           <div className="bg-[linear-gradient(135deg,rgba(10,106,68,0.1),rgba(231,163,33,0.12),rgba(255,255,255,0.98))] px-4 py-4 sm:px-6 sm:py-6">
             <div className="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between">
@@ -278,7 +278,7 @@ export function YoremioProfilePage() {
                   </Badge>
                   <Badge variant="outline">Canlı oturum yönetimi</Badge>
                 </div>
-                <h1 className="mt-3 break-words text-2xl font-black tracking-normal text-brand-brown sm:text-5xl">
+                <h1 className="mt-3 break-words text-2xl font-bold tracking-normal text-brand-brown sm:text-5xl">
                   {name}
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
@@ -340,7 +340,7 @@ export function YoremioProfilePage() {
             <Card className="p-4 sm:p-5 lg:sticky lg:top-24 lg:self-start">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-black text-brand-brown">Mağaza profili</h2>
+                  <h2 className="text-xl font-bold text-brand-brown">Mağaza profili</h2>
                   <p className="text-sm text-muted-foreground">
                     Header ve profil ekranında bu mağaza adı görünür.
                   </p>
@@ -465,7 +465,7 @@ function ProfileStat({
   return (
     <Card className="p-4">
       <Icon className="size-5 text-primary" aria-hidden />
-      <p className="mt-3 text-2xl font-black text-brand-brown">{value}</p>
+      <p className="mt-3 text-2xl font-bold text-brand-brown">{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
     </Card>
   );
@@ -483,7 +483,7 @@ function ProfilePill({
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 break-words text-sm font-black text-brand-brown">{value}</p>
+      <p className="mt-1 break-words text-sm font-bold text-brand-brown">{value}</p>
     </div>
   );
 }
@@ -500,7 +500,7 @@ function ProfileActivity({
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-border bg-[#fbfaf7] px-4 py-3 sm:px-5 sm:py-4">
-        <h2 className="font-black text-brand-brown">{title}</h2>
+        <h2 className="font-bold text-brand-brown">{title}</h2>
         <Users className="size-5 text-primary" aria-hidden />
       </div>
       {rows.length > 0 ? (

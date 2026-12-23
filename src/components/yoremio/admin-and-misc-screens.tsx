@@ -259,7 +259,7 @@ export function AdminDashboard({
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                         Teklif & Anlaşma Dönüşümü
                       </p>
-                      <p className="mt-1.5 text-lg font-black text-primary tabular-nums">
+                      <p className="mt-1.5 text-lg font-bold text-primary tabular-nums">
                         %{(adminStats.offerConversionRatePercent ?? 0).toFixed(1)} / %
                         {(adminStats.dealAgreementRatePercent ?? 0).toFixed(1)}
                       </p>
@@ -271,7 +271,7 @@ export function AdminDashboard({
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                         Tekrar Alıcı (60 Gün)
                       </p>
-                      <p className="mt-1.5 text-lg font-black text-brand-brown tabular-nums">
+                      <p className="mt-1.5 text-lg font-bold text-brand-brown tabular-nums">
                         {adminStats.repeatBuyers60Days ?? 0} (%
                         {(adminStats.repeatBuyerRatePercent ?? 0).toFixed(1)})
                       </p>
@@ -283,7 +283,7 @@ export function AdminDashboard({
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                         Ortalama Satıcı Yanıtı
                       </p>
-                      <p className="mt-1.5 text-lg font-black text-amber-700 tabular-nums">
+                      <p className="mt-1.5 text-lg font-bold text-amber-700 tabular-nums">
                         {adminStats.averageSellerResponseMinutes != null
                           ? `${Math.round(adminStats.averageSellerResponseMinutes)} dk`
                           : "—"}
@@ -296,7 +296,7 @@ export function AdminDashboard({
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                         Alarm & Üretici Takipleri
                       </p>
-                      <p className="mt-1.5 text-lg font-black text-primary tabular-nums">
+                      <p className="mt-1.5 text-lg font-bold text-primary tabular-nums">
                         {adminStats.activePriceAlerts ?? 0} alarm · {adminStats.totalSellerFollows ?? 0} takip
                       </p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -316,7 +316,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Kayıtlı Satıcı
                   </p>
-                  <p className="mt-2 text-2xl font-black text-brand-brown tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-brand-brown tabular-nums">
                     {adminStats?.totalSellers ?? featuredSellerCount}
                   </p>
                   <p className="mt-1 text-xs text-primary font-semibold">
@@ -327,7 +327,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Kayıtlı Alıcı
                   </p>
-                  <p className="mt-2 text-2xl font-black text-brand-brown tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-brand-brown tabular-nums">
                     {adminStats?.totalBuyers ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">Doğrulanmış tüketici hesabı</p>
@@ -336,7 +336,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Vitrin Üreticisi
                   </p>
-                  <p className="mt-2 text-2xl font-black text-amber-600 tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-amber-600 tabular-nums">
                     {featuredSellerCount}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">Ana sayfada sergilenenler</p>
@@ -345,7 +345,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Toplam Yorum
                   </p>
-                  <p className="mt-2 text-2xl font-black text-primary tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-primary tabular-nums">
                     {adminStats?.totalReviews ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">Ürün geri bildirimleri</p>
@@ -385,7 +385,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Açık Talepler
                   </p>
-                  <p className="mt-2 text-2xl font-black text-amber-600 tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-amber-600 tabular-nums">
                     {adminStats?.openDemands ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">Teklif ve görüşme sürecinde</p>
@@ -394,7 +394,7 @@ export function AdminDashboard({
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Anlaşılan Talepler
                   </p>
-                  <p className="mt-2 text-2xl font-black text-primary tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-primary tabular-nums">
                     {adminStats?.agreedDemands ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">Başarıyla sonuçlananlar</p>
@@ -406,7 +406,7 @@ export function AdminDashboard({
                     </p>
                     <MessageCircle className="size-4 text-primary" aria-hidden />
                   </div>
-                  <p className="mt-2 text-2xl font-black text-brand-brown tabular-nums">
+                  <p className="mt-2 text-2xl font-bold text-brand-brown tabular-nums">
                     {adminStats?.totalMessages ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -494,7 +494,7 @@ export function AdminDashboard({
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-black text-brand-brown">{cat.adi}</h3>
+                        <h3 className="font-bold text-brand-brown">{cat.adi}</h3>
                         <Badge variant="outline" className="text-[10px]">
                           #{cat.id}
                         </Badge>
@@ -677,7 +677,7 @@ function AdminUsersModerationPanel({
                 setPage(1);
               }}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                "rounded-full border px-3 py-1 text-xs font-semibold transition",
                 roleFilter === chip.id
                   ? "border-primary bg-primary text-white"
                   : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -745,7 +745,7 @@ function AdminUsersModerationPanel({
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-black text-brand-brown">
+                    <span className="font-bold text-brand-brown">
                       {user.magazaAdi || user.userName || user.email || user.id}
                     </span>
                     {user.roles.map((r) => (
@@ -933,7 +933,7 @@ function AdminDemandGapsPanel({
                   <span className="text-xs font-bold text-muted-foreground">{gap.teslimatSehir}</span>
                 ) : null}
               </div>
-              <p className="mt-2 text-sm font-black text-brand-brown">
+              <p className="mt-2 text-sm font-bold text-brand-brown">
                 {gap.arananUrunAdi || gap.kategoriAdi || "Belirtilmemiş Ürün"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -1040,7 +1040,7 @@ function AdminProductsModerationPanel({
                 setPage(1);
               }}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                "rounded-full border px-3 py-1 text-xs font-semibold transition",
                 statusFilter === chip.id
                   ? "border-primary bg-primary text-white"
                   : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -1104,7 +1104,7 @@ function AdminProductsModerationPanel({
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate font-black text-brand-brown">{product.adi}</p>
+                      <p className="truncate font-bold text-brand-brown">{product.adi}</p>
                       <Badge variant={active ? "green" : "plum"}>
                         {active ? "Aktif" : "Pasif"}
                       </Badge>
@@ -1126,7 +1126,7 @@ function AdminProductsModerationPanel({
                   type="button"
                   size="sm"
                   variant={active ? "outline" : "default"}
-                  className="h-8 shrink-0 text-xs font-extrabold"
+                  className="h-8 shrink-0 text-xs font-semibold"
                   disabled={busyId === product.id}
                   onClick={() => void toggleProduct(product)}
                 >
@@ -1232,7 +1232,7 @@ function AdminCommentsModerationPanel({
                 setPage(1);
               }}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                "rounded-full border px-3 py-1 text-xs font-semibold transition",
                 statusFilter === chip.id
                   ? "border-primary bg-primary text-white"
                   : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -1284,7 +1284,7 @@ function AdminCommentsModerationPanel({
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-black text-brand-brown">
+                  <span className="font-bold text-brand-brown">
                     {comment.kullaniciAdi || comment.kullaniciEmail || `Kullanıcı #${comment.kullaniciId.slice(0, 8)}`}
                   </span>
                   <span className="text-muted-foreground">· {shortDate(comment.tarih)}</span>
@@ -1304,7 +1304,7 @@ function AdminCommentsModerationPanel({
                 type="button"
                 size="sm"
                 variant={comment.aktifMi ? "outline" : "default"}
-                className="h-8 shrink-0 text-xs font-extrabold"
+                className="h-8 shrink-0 text-xs font-semibold"
                 disabled={busyId === comment.id}
                 onClick={() => void toggleComment(comment)}
               >
@@ -1390,7 +1390,7 @@ export function ReviewsScreen({
           onNavigate={onNavigate}
           onLogout={onLogout}
         />
-        <main className="mx-auto max-w-[960px] px-4 py-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-[960px] px-4 py-10">
           <EmptyState
             icon={MessageSquare}
             title="Değerlendirme için ürün seçilmedi"
@@ -1425,7 +1425,7 @@ export function ReviewsScreen({
         onLogout={onLogout}
       />
 
-      <main className="mx-auto max-w-[1120px] space-y-6 px-4 py-6 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1120px] space-y-6 px-4 py-6 sm:px-6">
         <Button type="button" variant="outline" size="sm" onClick={onBack} className="bg-white">
           <ArrowLeft className="size-4" aria-hidden />
           Keşfe Dön
@@ -1462,12 +1462,12 @@ export function ReviewsScreen({
               <span>·</span>
               <span>{productLocation(product)}</span>
               <span>·</span>
-              <span className="font-black text-primary">{formatPrice(product.fiyat)}</span>
+              <span className="font-bold text-primary">{formatPrice(product.fiyat)}</span>
             </div>
           </div>
 
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-3 text-center">
-            <p className="text-3xl font-black text-primary tabular-nums">
+            <p className="text-3xl font-bold text-primary tabular-nums">
               {displayAvg.toFixed(1)}
             </p>
             <Stars value={displayAvg} className="mt-1 justify-center" />
@@ -1491,7 +1491,7 @@ export function ReviewsScreen({
               type="button"
               onClick={() => setTab(item.id)}
               className={cn(
-                "rounded-full border px-4 py-1.5 text-xs font-extrabold transition sm:text-sm",
+                "rounded-full border px-4 py-1.5 text-xs font-semibold transition sm:text-sm",
                 tab === item.id
                   ? "border-primary bg-primary text-white"
                   : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -1504,7 +1504,7 @@ export function ReviewsScreen({
 
         {tab === "description" ? (
           <Card className="rounded-2xl p-5 sm:p-6">
-            <h2 className="text-base font-black text-brand-brown">Üretici Ürün Bilgisi</h2>
+            <h2 className="text-base font-bold text-brand-brown">Üretici Ürün Bilgisi</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
               {product.aciklama || "Bu ürün için ek açıklama girilmedi."}
             </p>
@@ -1516,7 +1516,7 @@ export function ReviewsScreen({
             {/* Star Distribution Breakdown */}
             <div className="grid gap-4 rounded-xl border border-border bg-[#f9fbf8] p-4 sm:grid-cols-[160px_1fr] sm:items-center">
               <div className="text-center">
-                <p className="text-4xl font-black text-primary tabular-nums">
+                <p className="text-4xl font-bold text-primary tabular-nums">
                   {displayAvg.toFixed(1)}
                 </p>
                 <Stars value={displayAvg} className="mt-1 justify-center" />
@@ -1547,7 +1547,7 @@ export function ReviewsScreen({
             {ratingsEnabled ? (
               <div className="rounded-xl border border-emerald-200 bg-[#f6fbf6] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-black text-brand-brown">
+                  <p className="text-sm font-bold text-brand-brown">
                     Bu ürüne puan ver (1 - 5 yıldız)
                   </p>
                   {eligibility?.mevcutPuan ? (
@@ -1578,7 +1578,7 @@ export function ReviewsScreen({
                           disabled={actionStatus === "rate"}
                           onClick={() => onRate(score)}
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-black transition",
+                            "inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-bold transition",
                             activeScore >= score
                               ? "border-amber-400 bg-amber-100 text-amber-900"
                               : "border-border bg-white text-foreground hover:border-amber-300",
@@ -1605,7 +1605,7 @@ export function ReviewsScreen({
                     className="flex items-center justify-between rounded-xl border border-border px-4 py-2.5 text-xs"
                   >
                     <div>
-                      <span className="font-black text-brand-brown">
+                      <span className="font-bold text-brand-brown">
                         {rate.kullaniciAdi || `Alıcı #${rate.kullaniciId.slice(0, 8)}`}
                       </span>
                       <span className="ml-2 text-muted-foreground">
@@ -1625,7 +1625,7 @@ export function ReviewsScreen({
             {reviewsEnabled ? (
               <form onSubmit={submitNewComment} className="space-y-3 rounded-xl border border-border bg-[#f9fbf8] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-black text-brand-brown">Yorum Yaz</span>
+                  <span className="text-sm font-bold text-brand-brown">Yorum Yaz</span>
                   {eligibility ? (
                     <Badge variant={eligibility.yorumYapabilir ? "green" : "outline"}>
                       {eligibility.yorumYapabilir
@@ -1683,7 +1683,7 @@ export function ReviewsScreen({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="text-sm font-black text-brand-brown">
+                          <span className="text-sm font-bold text-brand-brown">
                             {comment.kullaniciAdi ?? "Alıcı"}
                           </span>
                           <span className="ml-2 text-xs text-muted-foreground">
@@ -1824,7 +1824,7 @@ export function GlobalStatesScreen({
         onLogout={onLogout}
       />
 
-      <main className="mx-auto max-w-[1060px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1060px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <Panel
           title="Bildirimler"
           badge={unreadCount || undefined}
@@ -1852,7 +1852,7 @@ export function GlobalStatesScreen({
                   type="button"
                   onClick={() => setNotifFilter(chip.id)}
                   className={cn(
-                    "shrink-0 rounded-full border px-3 py-1 text-xs font-extrabold transition",
+                    "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition",
                     notifFilter === chip.id
                       ? "border-primary bg-primary text-white"
                       : "border-border bg-white text-muted-foreground hover:border-primary/40",
@@ -1899,7 +1899,7 @@ export function GlobalStatesScreen({
                     className="min-w-0 flex-1 text-left"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-black text-brand-brown">
+                      <span className="text-sm font-bold text-brand-brown">
                         {item.baslik}
                       </span>
                       {!item.okunduMu ? <Badge variant="green">Yeni</Badge> : null}
@@ -1970,7 +1970,7 @@ export function AccessRequiredScreen({
   onHome: () => void;
 }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f6f8f5] px-4 py-10">
+    <main id="main-content" tabIndex={-1} className="grid min-h-screen place-items-center bg-[#f6f8f5] px-4 py-10">
       <Card className="w-full max-w-md rounded-2xl p-6 text-center shadow-lg">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
           <LockKeyhole className="size-7" aria-hidden />

@@ -13,14 +13,12 @@ import {
   Mail,
   Phone,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
   Store,
   Trash2,
   UserRound,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -184,6 +182,10 @@ export function LoginScreen({
           />
         </Field>
 
+        <div className="-mt-1 text-right">
+          <button type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => onNavigate("password-recovery")}>Şifremi unuttum</button>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
             <input
@@ -203,17 +205,17 @@ export function LoginScreen({
           </button>
         </div>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl font-extrabold" disabled={loading}>
+        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading}>
           {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
         </Button>
 
-        {/* Demo Accounts Quick Helper */}
+        {process.env.NODE_ENV === "development" ? (
         <div className="rounded-2xl border border-emerald-200/80 bg-[#f6fbf6] p-3.5">
           <button
             type="button"
             onClick={() => setDemoExpanded((prev) => !prev)}
-            className="flex w-full items-center justify-between text-left text-xs font-black text-primary"
+            className="flex w-full items-center justify-between text-left text-xs font-bold text-primary"
           >
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="size-4" aria-hidden />
@@ -241,12 +243,12 @@ export function LoginScreen({
                     className="flex items-center justify-between rounded-xl border border-border bg-white px-3 py-2 text-left transition hover:border-primary/40 hover:bg-emerald-50/40"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-black text-brand-brown">{acc.name}</p>
+                      <p className="truncate text-xs font-bold text-brand-brown">{acc.name}</p>
                       <p className="truncate text-[11px] text-muted-foreground">{acc.email}</p>
                     </div>
                     <span
                       className={cn(
-                        "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-black",
+                        "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
                         acc.tone,
                       )}
                     >
@@ -258,12 +260,13 @@ export function LoginScreen({
             </div>
           ) : null}
         </div>
+        ) : null}
 
         <div className="grid gap-2 border-t border-border pt-4 sm:grid-cols-2">
           <Button
             type="button"
             variant="outline"
-            className="rounded-xl text-xs font-extrabold"
+            className="rounded-xl text-xs font-semibold"
             onClick={() => onNavigate("buyer-register")}
           >
             Alıcı Olarak Kayıt Ol
@@ -271,7 +274,7 @@ export function LoginScreen({
           <Button
             type="button"
             variant="secondary"
-            className="rounded-xl text-xs font-extrabold"
+            className="rounded-xl text-xs font-semibold"
             onClick={() => onNavigate("seller-register")}
           >
             Üretici / Mağaza Aç
@@ -402,7 +405,7 @@ export function BuyerRegisterScreen({
           <button
             type="button"
             onClick={() => setShowProfileFields((prev) => !prev)}
-            className="flex w-full items-center justify-between text-left text-xs font-extrabold text-primary"
+            className="flex w-full items-center justify-between text-left text-xs font-semibold text-primary"
           >
             <span>Konum & Teslimat Bölgesi Ekle (Kişiselleştirilmiş Öneriler)</span>
             <span>{showProfileFields ? "Gizle" : "Göster"}</span>
@@ -439,7 +442,7 @@ export function BuyerRegisterScreen({
           ) : null}
         </div>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl font-extrabold" disabled={loading}>
+        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading}>
           {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {loading ? "Hesap oluşturuluyor..." : "Alıcı Kaydını Tamamla"}
         </Button>
@@ -641,7 +644,7 @@ export function SellerRegisterScreen({
           />
         </Field>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl font-extrabold" disabled={loading}>
+        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading}>
           {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {loading ? "Mağaza kaydediliyor..." : "Üretici Kaydını Tamamla"}
         </Button>
@@ -767,7 +770,7 @@ export function VerificationScreen({
             <Button
               type="button"
               size="lg"
-              className="w-full rounded-xl font-extrabold"
+              className="w-full rounded-xl font-semibold"
               onClick={() => onNavigate("login")}
             >
               Giriş Ekranına Geç
@@ -810,7 +813,7 @@ export function VerificationScreen({
               <Button
                 type="submit"
                 size="lg"
-                className="flex-1 rounded-xl font-extrabold"
+                className="flex-1 rounded-xl font-semibold"
                 disabled={loading}
               >
                 <BadgeCheck className="size-4" aria-hidden />
@@ -835,7 +838,7 @@ export function VerificationScreen({
         {devVerificationInboxEnabled ? (
           <Card className="border-emerald-200 bg-[#f6fbf6] p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-black text-primary">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
                 <Inbox className="size-4" aria-hidden />
                 Geliştirici Doğrulama Kutusu (Dev Inbox)
               </span>
@@ -864,7 +867,7 @@ export function VerificationScreen({
                   return (
                     <div key={msg.id} className="rounded-xl border border-border bg-white p-2.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-black text-brand-brown">{msg.to}</span>
+                        <span className="truncate font-bold text-brand-brown">{msg.to}</span>
                         {extractedCode ? (
                           <button
                             type="button"
@@ -872,7 +875,7 @@ export function VerificationScreen({
                               setEmail(msg.to);
                               setCode(extractedCode);
                             }}
-                            className="rounded bg-emerald-100 px-2 py-0.5 font-mono font-black text-primary hover:bg-emerald-200"
+                            className="rounded bg-emerald-100 px-2 py-0.5 font-mono font-bold text-primary hover:bg-emerald-200"
                           >
                             Kodu Kullan: {extractedCode}
                           </button>
@@ -891,60 +894,114 @@ export function VerificationScreen({
   );
 }
 
+export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [step, setStep] = useState<"email" | "code" | "done">("email");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [traceId, setTraceId] = useState<string | null>(null);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setTraceId(null);
+    if (step === "code" && password !== confirmPassword) {
+      setError("Şifreler birbiriyle eşleşmiyor.");
+      return;
+    }
+    setLoading(true);
+    try {
+      if (step === "email") {
+        await yoremioApi.forgotPassword(email.trim());
+        setStep("code");
+      } else {
+        await yoremioApi.resetPassword(email.trim(), code, password);
+        setPassword("");
+        setConfirmPassword("");
+        setCode("");
+        setStep("done");
+      }
+    } catch (err) {
+      const info = apiErrorInfo(err);
+      setError(info.message);
+      setTraceId(info.traceId ?? null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AuthShell title={step === "done" ? "Yeniden hoş geldin." : "Şifreni yenileyelim."} subtitle={step === "email" ? "Hesabının e-posta adresini yaz, yenileme koduyla kaldığın yerden devam et." : step === "code" ? "Bu adresle kayıtlı bir hesabın varsa kodunu gönderdik. Gelen kutunu ve spam klasörünü kontrol et." : "Yeni şifren hazır. Hesabına yeniden giriş yapabilirsin."} imageAlt="Yerel üretici pazarından taze ürünler" onBack={onBack} backLabel="Giriş ekranına dön">
+      {step === "done" ? (
+        <div role="status" className="space-y-6"><span className="grid size-16 place-items-center rounded-full bg-secondary text-primary"><Check className="size-7" aria-hidden /></span><p className="text-sm leading-6 text-muted-foreground">Güvenliğin için önceki oturumların kapatıldı.</p><Button className="w-full" size="lg" onClick={onBack}>Giriş ekranına dön</Button></div>
+      ) : (
+        <form onSubmit={submit} className="space-y-5" aria-busy={loading}>
+          <AuthErrorBanner error={error} traceId={traceId} />
+          <Field label="E-posta adresin" htmlFor="recovery-email"><Input id="recovery-email" type="email" autoComplete="email" maxLength={256} required disabled={loading || step === "code"} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ornek@eposta.com" /></Field>
+          {step === "code" ? <>
+            <Field label="6 haneli yenileme kodu" htmlFor="recovery-code"><Input id="recovery-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required disabled={loading} value={code} onChange={(event) => setCode(digitsOnly(event.target.value).slice(0, 6))} placeholder="000000" className="font-mono text-lg tracking-[0.4em]" /></Field>
+            <Field label="Yeni şifren" htmlFor="recovery-password"><PasswordInput id="recovery-password" autoComplete="new-password" minLength={8} maxLength={128} required disabled={loading} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-recovery-hint" /></Field>
+            <p id="password-recovery-hint" className="-mt-3 text-xs leading-5 text-muted-foreground">En az 8 karakter; büyük ve küçük harf, rakam ve özel karakter kullan.</p>
+            <Field label="Yeni şifreni tekrar yaz" htmlFor="recovery-confirm"><PasswordInput id="recovery-confirm" autoComplete="new-password" minLength={8} maxLength={128} required disabled={loading} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></Field>
+          </> : null}
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? <Loader2 className="animate-spin" aria-hidden /> : <KeyRound aria-hidden />}{loading ? "Biraz bekle…" : step === "email" ? "Yenileme kodu gönder" : "Yeni şifremi kaydet"}</Button>
+          {step === "email" ? <button type="button" className="w-full text-center text-xs font-semibold text-primary hover:underline" onClick={() => { if (email.trim()) { setError(null); setStep("code"); } else setError("Önce e-posta adresini yaz."); }}>Kodum zaten var</button> : <button type="button" disabled={loading} className="w-full text-center text-xs font-semibold text-primary hover:underline" onClick={() => { setError(null); setCode(""); setPassword(""); setConfirmPassword(""); setStep("email"); }}>Adresi değiştir veya yeniden kod iste</button>}
+        </form>
+      )}
+    </AuthShell>
+  );
+}
+
 function AuthShell({
   title,
   subtitle,
   imageAlt,
   onBack,
   children,
+  backLabel = "Ana sayfaya dön",
 }: {
   title: string;
   subtitle: string;
   imageAlt: string;
   onBack: () => void;
   children: ReactNode;
+  backLabel?: string;
 }) {
   return (
-    <main className="min-h-screen bg-[#f4f7f3] px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-[1100px]">
+    <main id="main-content" tabIndex={-1} className="auth-shell min-h-screen px-4 py-5 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-[1220px]">
         <div className="mb-5 flex items-center justify-between">
-          <Button type="button" variant="ghost" size="sm" onClick={onBack} className="font-bold">
+          <Button type="button" variant="ghost" size="sm" onClick={onBack} className="font-bold" aria-label={backLabel}>
             <ArrowLeft className="size-4" aria-hidden />
-            Ana Sayfaya Dön
+            <span className="sm:hidden">Geri</span><span className="hidden sm:inline">{backLabel}</span>
           </Button>
           <BrandLogo compact />
         </div>
 
-        <Card className="grid overflow-hidden rounded-3xl border-border bg-white shadow-[0_24px_60px_rgba(16,24,40,0.08)] lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="relative hidden flex-col justify-between overflow-hidden bg-[#0e3f27] p-8 text-white lg:flex">
-            <Image
-              src="/hero-market-1600.jpg"
-              alt={imageAlt}
-              fill
-              sizes="500px"
-              className="object-cover opacity-25"
-            />
+        <Card className="grid overflow-hidden rounded-3xl border-border bg-white shadow-none lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="auth-story relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
             <div className="relative z-10 space-y-4">
-              <Badge variant="green" className="border-white/20 bg-white/15 text-white">
-                <ShieldCheck className="mr-1 size-3.5" aria-hidden />
-                Doğrulanmış Üretici Ağı
-              </Badge>
-              <h2 className="font-serif text-3xl leading-tight font-bold">
-                Köyden Sofraya Aracısız Bağlantı
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-[#e5ce87]">İYİ Kİ YOLUN BURAYA DÜŞTÜ.</p>
+              <h2 className="font-serif text-4xl leading-[1.15] font-medium tracking-tight">
+                Bir yöre, bir üretici,<br /><em className="font-normal text-[#e5ce87]">yeni bir hikâye.</em>
               </h2>
               <p className="text-sm leading-6 text-emerald-50/90">
-                Yöremio&apos;da tüm süreç şeffaftır: üreticiyi seç, ihtiyacına göre talep oluştur, teklifi onayla ve anlık sohbetle anlaş.
+                Sofrana gelecek ürünün hikâyesini bil. Emeğini veren insanı tanı. Yöremio&apos;da güzel bir tanışma, iyi bir başlangıçtır.
               </p>
             </div>
 
-            <ul className="relative z-10 space-y-2.5 text-xs font-bold text-emerald-50/90">
+            <div className="auth-story-photo"><Image src="/hero-market-1600.jpg" alt={imageAlt} fill sizes="500px" className="object-cover" /></div>
+            <ul className="relative z-10 space-y-3 text-xs font-medium text-emerald-50/90">
               <li className="flex items-center gap-2">
                 <Check className="size-4 text-emerald-300" aria-hidden />
-                Sepet karmaşası olmadan doğrudan talep & teklif
+                İhtiyacına göre üreticiden teklif al
               </li>
               <li className="flex items-center gap-2">
                 <Check className="size-4 text-emerald-300" aria-hidden />
-                Gerçek zamanlı SignalR mesajlaşma ve bildirimler
+                Üreticiyle doğrudan konuş, detayları birlikte belirle
               </li>
               <li className="flex items-center gap-2">
                 <Check className="size-4 text-emerald-300" aria-hidden />
@@ -953,8 +1010,9 @@ function AuthShell({
             </ul>
           </div>
 
-          <div className="p-5 sm:p-8 lg:p-10">
-            <h1 className="font-serif text-2xl font-bold text-[#14271c] sm:text-3xl">{title}</h1>
+          <div className="p-6 sm:p-10 lg:px-12 lg:py-12">
+            <p className="eyebrow mb-3">YÖREMİO HESABIN</p>
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">{title}</h1>
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{subtitle}</p>
             <div className="mt-6">{children}</div>
           </div>

@@ -2,6 +2,14 @@
 
 Bu dosya web tasariminda API'nin karsilayamayacagi alanlar kalmasin diye tutulur. Ekran mockup'i hazirlanirken buradaki sinirlar esas alinmalidir.
 
+## Guncel Hesap Akislari
+
+- Sifre yenileme kodu: `POST /api/Auth/forgot-password`, `{ email }`.
+- Kod ile yeni sifre: `POST /api/Auth/reset-password`, `{ email, code, newPassword }`.
+- Kod alti hanelidir; yeni sifre 8-128 karakterdir ve backend Identity kurallarina uymalidir.
+- Arayuzde giris ekranindaki "Sifremi unuttum" baglantisi bu iki adimi acar.
+- Profil, urun ve destek detaylari icin esas sozlesme `API_DOCUMENTATION.md` dosyasidir.
+
 ## Public Ana Sayfa
 
 Desteklenen alanlar:
@@ -54,7 +62,7 @@ Desteklenen alanlar:
 
 Tasarim siniri:
 
-- Alici profil detay duzenleme ekrani tasarlanmamalidir; API'de ayri alici profil controller'i yoktur.
+- Alici profil duzenleme: `GET /api/Profil/alici` ve `PUT /api/Profil/alici` desteklenir.
 - Siparis/fatura/odeme gecmisi tasarlanmamalidir; talep kabul edilince sadece `ANLASILDI` olur.
 
 ## Satici Paneli
