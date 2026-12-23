@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   useEffect,
   useId,
@@ -59,6 +60,7 @@ import {
   type PublicSellerSummaryDto,
   type SellerProfileDto,
 } from "@/lib/api";
+import { useDialog } from "@/lib/use-dialog";
 import { cn, formatPrice, limitText, phoneInput } from "@/lib/utils";
 import {
   accountName,
@@ -99,7 +101,7 @@ export function PublicHeader({
   query: string;
   setQuery: (value: string) => void;
   activeScreen?: Screen;
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: Screen, section?: "favorites" | "chat" | "demands") => void;
   onLogout: () => void;
   onOpenStorefront?: (saticiId: string) => void;
 }) {
@@ -111,44 +113,37 @@ export function PublicHeader({
   const accountLabel = authUser ? accountName(authUser, sellerProfile) : "Hesap";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/96 backdrop-blur-md">
-      <div className="border-b border-primary/10 bg-[#edf1e5]">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-5 py-2 text-[10px] font-semibold text-primary sm:px-8 sm:text-[11px]">
-          <span className="inline-flex items-center gap-2"><Leaf className="size-3.5" aria-hidden /> Yöresinden gelen güzellikler, doğrudan üreticisinden.</span>
-          <button type="button" className="hidden shrink-0 underline-offset-4 hover:underline sm:block" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button>
-        </div>
-      </div>
-      <div className="mx-auto flex min-h-[78px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:gap-6 sm:px-8 lg:min-h-[90px]">
-        <button type="button" onClick={() => onNavigate("home")} aria-label="Yöremio ana sayfa" className="min-w-0 shrink-0 text-left"><BrandLogo compact /></button>
-        <nav aria-label="Ana menü" className="hidden items-center gap-4 text-[13px] font-semibold lg:flex xl:gap-6">
-          <button type="button" aria-current={activeScreen === "discover" ? "page" : undefined} className={cn("whitespace-nowrap py-2 transition-colors hover:text-primary", activeScreen === "discover" && "text-primary")} onClick={() => onNavigate("discover")}>Ürünleri keşfet</button>
-          <button type="button" className="hidden whitespace-nowrap py-2 hover:text-primary xl:block" onClick={() => { if (activeScreen === "home") document.getElementById("featured-sellers-section")?.scrollIntoView({ behavior: "smooth" }); else onNavigate("home"); }}>Üreticilerimiz</button>
+    <header className={cn("public-header", activeScreen === "home" && "is-home")}>
+      <div className="header-announcement"><div className="site-container"><span><Leaf size={12} aria-hidden /> Yöresinden gelen güzellikler, doğrudan üreticisinden.</span><button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button></div></div>
+      <div className="header-main site-container">
+        <button type="button" onClick={() => onNavigate("home")} aria-label="Yöremio ana sayfa" className="header-brand"><BrandLogo compact /></button>
+        <nav className="header-nav" aria-label="Ana menü">
+          <button type="button" aria-current={activeScreen === "discover" ? "page" : undefined} onClick={() => onNavigate("discover")}>Ürünleri keşfet</button>
+          <button type="button" onClick={() => { onNavigate("home"); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("featured-sellers-section")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }))); }}>Üreticilerimiz</button>
         </nav>
-        <form role="search" onSubmit={handleSearch} className="hidden min-w-0 max-w-[380px] flex-1 lg:block">
-          <label className="relative block"><span className="sr-only">Ürün, yöre veya üretici ara</span><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-11 border-border bg-white pl-10 pr-11 text-xs" /><button type="submit" className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg text-primary hover:bg-secondary" aria-label="Ara"><Search className="size-4" aria-hidden /></button></label>
-        </form>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <IconButton label="Favorilerim" icon={Heart} onClick={() => onNavigate(buyerScreenFor(authUser))} className="hidden sm:grid" />
-          {authUser ? <><IconButton label="Bildirimlerim" icon={Bell} badge={notificationUnreadCount} onClick={() => onNavigate("states")} /><IconButton label="Mesajlarım" icon={MessageCircle} badge={unreadMessageCount} onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer")} className="hidden sm:grid" /><Button size="sm" variant="secondary" className="max-w-36" onClick={() => onNavigate(dashboardScreenFor(authUser))}><UserRound aria-hidden /><span className="truncate">{accountLabel}</span></Button><IconButton label="Çıkış yap" icon={LogOut} onClick={onLogout} className="hidden xl:grid" /></> : <><Button variant="ghost" size="sm" onClick={() => onNavigate("login")}>Giriş yap</Button><Button size="sm" onClick={() => onNavigate("buyer-register")} className="hidden sm:inline-flex">Aramıza katıl</Button></>}
+        <form role="search" onSubmit={handleSearch} className="header-search"><div><Input type="search" aria-label="Ürün, yöre veya üretici ara" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" /><button type="submit" aria-label="Ara"><Search size={16} aria-hidden /></button></div></form>
+        <div className="header-actions">
+          {(!authUser || hasRole(authUser, "ALICI")) ? <IconButton label="Favorilerim" icon={Heart} onClick={() => onNavigate(buyerScreenFor(authUser), "favorites")} className="hidden xl:grid" /> : null}
+          {authUser ? <><IconButton label="Bildirimlerim" icon={Bell} badge={notificationUnreadCount} onClick={() => onNavigate("states")} className="hidden sm:grid" /><IconButton label="Mesajlarım" icon={MessageCircle} badge={unreadMessageCount} onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer", "chat")} className="hidden xl:grid" /><Button size="sm" variant="secondary" className="max-w-32 sm:max-w-40" onClick={() => onNavigate(dashboardScreenFor(authUser))}><UserRound aria-hidden /><span className="truncate">{accountLabel}</span></Button><IconButton label="Çıkış yap" icon={LogOut} onClick={onLogout} className="hidden 2xl:grid" /></> : <><Button variant="ghost" size="sm" onClick={() => onNavigate("login")}>Giriş yap</Button><Button size="sm" onClick={() => onNavigate("buyer-register")} className="hidden sm:inline-flex">Aramıza katıl</Button></>}
         </div>
       </div>
-      <form role="search" onSubmit={handleSearch} className="mx-auto max-w-[1320px] px-5 pb-3 sm:px-8 lg:hidden">
-        <label className="relative block"><span className="sr-only">Ürün, yöre veya üretici ara</span><Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-10 bg-white pl-10 pr-12 text-sm" /><button type="submit" aria-label="Ara" className="absolute right-1 top-1 grid size-8 place-items-center rounded-lg bg-secondary text-primary"><Search className="size-4" aria-hidden /></button></label>
-      </form>
+      <form role="search" onSubmit={handleSearch} className="header-mobile-search site-container"><div className="relative block"><Input type="search" aria-label="Ürün, yöre veya üretici ara" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-11 bg-white pr-12 text-sm" /><button type="submit" aria-label="Ara" className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg bg-secondary text-primary"><Search className="size-4" aria-hidden /></button></div></form>
     </header>
   );
 }
 
 export function MobileBottomNav({
   activeScreen,
+  activeSection,
   authUser,
   unreadMessages = 0,
   onNavigate,
 }: {
   activeScreen: Screen;
+  activeSection?: "chat" | "favorites" | "demands";
   authUser: AuthState | null;
   unreadMessages?: number;
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: Screen, section?: "favorites" | "chat" | "demands") => void;
 }) {
   const panelScreen = dashboardScreenFor(authUser);
   const items: {
@@ -176,24 +171,25 @@ export function MobileBottomNav({
     {
       key: "panel",
       label: authUser ? (hasRole(authUser, "SATICI") ? "Mağaza" : "Talepler") : "Favoriler",
-      icon: authUser && hasRole(authUser, "SATICI") ? Store : ClipboardList,
-      active:
+      icon: !authUser ? Heart : hasRole(authUser, "SATICI") ? Store : ClipboardList,
+      active: activeSection !== "chat" && (
         activeScreen === "buyer" ||
         activeScreen === "seller" ||
         activeScreen === "seller-product" ||
         activeScreen === "seller-profile" ||
-        activeScreen === "admin",
-      onClick: () => onNavigate(panelScreen),
+        activeScreen === "admin"),
+      onClick: () => onNavigate(panelScreen, !authUser ? "favorites" : hasRole(authUser, "ALICI") ? "demands" : undefined),
     },
     {
       key: "messages",
       label: "Mesajlar",
       icon: MessageCircle,
-      active: false,
+      active: activeSection === "chat",
       badge: unreadMessages,
       onClick: () =>
         onNavigate(
           !authUser ? "login" : hasRole(authUser, "SATICI") ? "seller" : "buyer",
+          "chat",
         ),
     },
     {
@@ -208,7 +204,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobil alt menü"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/96 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgba(16,24,40,0.08)] backdrop-blur-md lg:hidden"
+      className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/96 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgba(16,24,40,0.08)] backdrop-blur-md lg:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {items.map((item) => {
@@ -218,6 +214,7 @@ export function MobileBottomNav({
               key={item.key}
               type="button"
               onClick={item.onClick}
+              aria-current={item.active ? "page" : undefined}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold transition-[transform,color] duration-150 active:scale-95",
                 item.active ? "text-primary" : "text-muted-foreground hover:text-foreground",
@@ -252,26 +249,11 @@ export function PromiseBar() {
   ];
 
   return (
-    <div className="mt-8 grid gap-4 rounded-2xl border border-border/80 bg-white px-5 py-5 shadow-[0_8px_24px_rgba(16,24,40,0.05)] sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <div key={item.title} className="flex items-center gap-3.5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50 text-primary">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-bold text-brand-brown">{item.title}</span>
-              <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{item.text}</span>
-            </span>
-          </div>
-        );
-      })}
-    </div>
+    <div className="promise-bar">{items.map((item) => <div key={item.title}><span><item.icon size={24} strokeWidth={1.5} aria-hidden /></span><span><strong>{item.title}</strong><small>{item.text}</small></span></div>)}</div>
   );
 }
 
-export function SiteFooter({ onNavigate, authUser }: { onNavigate: (screen: Screen) => void; authUser: AuthState | null; }) {
+export function SiteFooter({ onNavigate, authUser }: { onNavigate: (screen: Screen, section?: "favorites" | "chat" | "demands") => void; authUser: AuthState | null; }) {
   return (
     <footer className="site-footer mt-16 bg-[#193e2c] pb-20 text-white lg:pb-0">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.6fr_1fr_1fr]">
@@ -311,19 +293,21 @@ export function DashboardFrame({
   authUser: AuthState | null;
   sellerProfile?: SellerProfileDto | null;
   notificationUnreadCount: number;
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: Screen, section?: "favorites" | "chat" | "demands") => void;
   onLogout: () => void;
   navItems: DashboardNavItem[];
   children: ReactNode;
 }) {
   const dark = variant === "dark";
+  const pageTitle = navItems.find((item) => item.active)?.label ?? title;
 
   return (
     <main id="main-content" tabIndex={-1} className="workspace-shell min-h-screen bg-background pb-20 lg:pb-0">
-      <div className={cn("grid min-h-screen", dark ? "lg:grid-cols-[264px_1fr]" : "lg:grid-cols-[280px_1fr]")}>
+      <div className="grid min-h-screen min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[264px_minmax(0,1fr)]">
         <aside
+          data-tone={dark ? "dark" : "light"}
           className={cn(
-            "thin-scrollbar overscroll-contain flex min-h-0 flex-col border-b border-border px-3 py-3 sm:px-4 sm:py-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-5",
+            "workspace-sidebar thin-scrollbar overscroll-contain flex min-w-0 min-h-0 flex-col border-b border-border px-3 py-3 sm:px-4 sm:py-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-5",
             dark
               ? "bg-[#193e2c] text-white"
               : "bg-white text-foreground",
@@ -345,7 +329,8 @@ export function DashboardFrame({
             </Button>
           </div>
 
-          <nav className="scroll-shelf flex gap-1.5 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
+          <p className="workspace-kicker">{hasRole(authUser, "ADMIN") ? "YÖNETİM" : dark ? "ÜRETİCİ ÇALIŞMA ALANI" : "YÖREMİO HESABIN"}</p>
+          <nav aria-label="Panel menüsü" className="scroll-shelf flex gap-1.5 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -430,10 +415,10 @@ export function DashboardFrame({
         </aside>
 
         <section className="min-w-0">
-          <header className="sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-border bg-white/95 px-3 py-2.5 backdrop-blur sm:min-h-[76px] sm:px-6">
+          <header className="workspace-topbar sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-border bg-white/95 px-3 py-2.5 backdrop-blur sm:min-h-[76px] sm:px-6">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-medium tracking-tight text-ink sm:text-3xl">
-                {title}
+                {pageTitle}
               </h1>
               <p className="line-clamp-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
             </div>
@@ -452,7 +437,7 @@ export function DashboardFrame({
               />
             </div>
           </header>
-          <div className="mx-auto max-w-[1540px] p-4 sm:p-7 lg:p-9">{children}</div>
+          <div className="workspace-content">{children}</div>
         </section>
       </div>
     </main>
@@ -554,7 +539,7 @@ export function ChatPanel({
                   ? "Yazıyor..."
                   : signalrConnected
                     ? "Canlı bağlantı aktif"
-                    : "REST senkron"}
+                    : "Mesajlar düzenli olarak güncelleniyor"}
               </span>
             </div>
           </div>
@@ -767,11 +752,15 @@ export function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const dialogRef = useDialog(open, () => { if (!pending) onCancel(); });
   if (!open) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-xs"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label={title}
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
@@ -781,7 +770,7 @@ export function ConfirmModal({
       <Card className="overscroll-contain w-full max-w-md animate-soft-reveal p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold text-brand-brown">{title}</h3>
-          <Button type="button" variant="ghost" size="icon" onClick={onCancel} aria-label="Kapat">
+          <Button type="button" variant="ghost" size="icon" onClick={onCancel} disabled={pending} aria-label="Kapat">
             <X className="size-4" />
           </Button>
         </div>
@@ -855,11 +844,15 @@ export function SellerStorefrontModal({
     };
   }, [saticiId]);
 
+  const dialogRef = useDialog(Boolean(saticiId), onClose);
   if (!saticiId) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label="Üretici vitrini"
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
@@ -1091,11 +1084,15 @@ export function DemandDetailModal({
     };
   }, [demandId, token]);
 
+  const dialogRef = useDialog(Boolean(demandId), onClose);
   if (!demandId) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label="Talep ayrıntıları"
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
@@ -1582,7 +1579,7 @@ export function SupportRequestPanel({
         <div>
           <h2 className="text-xl font-bold text-brand-brown">Yardım / Destek Talebi</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Karşılaştığın bir sorunu veya teknik `traceId` kodunu doğrudan destek ekibine ilet.
+            Sorunu anlat. Varsa ekranda gördüğün destek kodunu da paylaş.
           </p>
         </div>
         {talepId ? <Badge variant="green">Takip No: {talepId}</Badge> : null}
@@ -1658,20 +1655,12 @@ export function AccountChip({
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden text-right sm:block">
-        <span className="block text-sm font-bold">{accountName(authUser, sellerProfile)}</span>
-        <span className="text-xs text-muted-foreground">{rolesOf(authUser).join(", ")}</span>
-      </span>
-      <button
-        type="button"
-        onClick={onLogout}
-        title="Çıkış yap"
-        aria-label="Çıkış yap"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-sm sm:size-11"
-      >
-        {accountName(authUser, sellerProfile).slice(0, 2).toUpperCase()}
-      </button>
+    <div className="flex items-center gap-2">
+      <Link href="/profil" aria-label="Hesap profilini aç" className="flex items-center gap-3 rounded-xl">
+        <span className="hidden max-w-40 text-right sm:block"><span className="block truncate text-xs font-semibold">{accountName(authUser, sellerProfile)}</span><span className="text-[10px] text-muted-foreground">{rolesOf(authUser).map((role) => role === "SATICI" ? "Üretici" : role === "ADMIN" ? "Yönetici" : "Alıcı").join(" · ")}</span></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-primary/15 bg-secondary text-xs font-bold text-primary">{accountName(authUser, sellerProfile).slice(0, 2).toLocaleUpperCase("tr-TR")}</span>
+      </Link>
+      <IconButton icon={LogOut} label="Çıkış yap" onClick={onLogout} className="hidden sm:grid" />
     </div>
   );
 }
@@ -1743,8 +1732,8 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border bg-white shadow-none", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
+    <div className={cn("workspace-panel overflow-hidden rounded-2xl border border-border bg-white shadow-none", className)}>
+      <div className="workspace-panel-heading flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
         <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-brand-brown sm:text-lg">
           {title}
           {badge ? (
@@ -1759,7 +1748,7 @@ export function Panel({
           </button>
         ) : null}
       </div>
-      <div className="p-3 sm:p-5">{children}</div>
+      <div className="workspace-panel-body">{children}</div>
     </div>
   );
 }
@@ -1799,15 +1788,15 @@ export function MetricCard({
   tone?: "green" | "amber" | "lime";
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-white p-5 shadow-none sm:p-6">
+    <div className="metric-card rounded-2xl border border-border bg-white p-5 shadow-none sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-          <p className="mt-2 font-serif text-3xl font-medium tracking-tight tabular-nums sm:mt-3 sm:text-4xl">{value}</p>
+          <p className="metric-label text-muted-foreground">{label}</p>
+          <p className="metric-value tabular-nums">{value}</p>
         </div>
         <span
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-2xl sm:size-12",
+            "metric-icon grid size-10 shrink-0 place-items-center rounded-2xl sm:size-12",
             tone === "amber"
               ? "bg-amber-100 text-amber-700"
               : tone === "lime"
@@ -2147,6 +2136,7 @@ export function OpenMarketDemandModal({
   const [sonTeklifTarihi, setSonTeklifTarihi] = useState("");
   const [not, setNot] = useState("");
 
+  const dialogRef = useDialog(open, () => { if (!pending) onClose(); });
   if (!open) return null;
 
   const cityOptions =
@@ -2155,6 +2145,9 @@ export function OpenMarketDemandModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label="Aradığın ürün için talep oluştur"
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
@@ -2337,10 +2330,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className={cn("block space-y-1.5 text-sm font-semibold", className)} htmlFor={htmlFor}>
+    <label className={cn("form-field space-y-1.5", className)} htmlFor={htmlFor}>
       <span>{label}</span>
       {children}
-      {error ? <span className="block text-xs font-bold text-red-600">{error}</span> : null}
+      {error ? <span className="form-field-error" role="alert">{error}</span> : null}
     </label>
   );
 }
@@ -2403,8 +2396,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-white p-6 text-center sm:p-10">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary text-primary">
+    <div className="empty-state">
+      <span className="empty-state-icon">
         <Icon className="size-6" aria-hidden />
       </span>
       <h3 className="mt-3 text-lg font-bold text-brand-brown">{title}</h3>
@@ -2462,7 +2455,7 @@ export function Toast({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-50 rounded-xl border border-border bg-white p-3.5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] lg:inset-x-auto lg:bottom-5 lg:right-5 lg:w-[min(430px,calc(100vw-32px))]">
+    <div role={toast.kind === "error" ? "alert" : "status"} aria-atomic="true" className="fixed inset-x-3 bottom-20 z-50 rounded-xl border border-border bg-white p-3.5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] lg:inset-x-auto lg:bottom-5 lg:right-5 lg:w-[min(430px,calc(100vw-32px))]">
       <div className="flex items-start gap-3">
         <div
           className={cn(
@@ -2493,7 +2486,7 @@ export function Toast({
               className="mt-1.5 inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground hover:text-foreground"
             >
               <Copy className="size-3" aria-hidden />
-              {copied ? "Kopyalandı" : `traceId: ${toast.traceId.slice(0, 14)}...`}
+              {copied ? "Kopyalandı" : `Destek kodu: ${toast.traceId.slice(0, 14)}…`}
             </button>
           ) : null}
         </div>

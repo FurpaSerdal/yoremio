@@ -266,8 +266,8 @@ export function YoremioProfilePage() {
 
   return (
     <ProfileShell onLogout={logout}>
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1360px] px-3 py-5 sm:px-5 sm:py-8">
-        <Card className="overflow-hidden border-white/70 bg-white/94">
+      <main id="main-content" tabIndex={-1} className="site-container profile-content">
+        <Card className="profile-banner overflow-hidden bg-white">
           <div className="bg-[linear-gradient(135deg,rgba(10,106,68,0.1),rgba(231,163,33,0.12),rgba(255,255,255,0.98))] px-4 py-4 sm:px-6 sm:py-6">
             <div className="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="min-w-0 max-w-3xl">
@@ -276,14 +276,13 @@ export function YoremioProfilePage() {
                     <ShieldCheck className="size-3.5" aria-hidden />
                     {roleLabel(authUser?.role)} profili
                   </Badge>
-                  <Badge variant="outline">Canlı oturum yönetimi</Badge>
+                  <Badge variant="outline">Hesap bilgilerin</Badge>
                 </div>
                 <h1 className="mt-3 break-words text-2xl font-bold tracking-normal text-brand-brown sm:text-5xl">
                   {name}
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-                  Hesap bilgileri, mağaza düzeni, talepler ve favoriler tek alanda.
-                  Yayın sırasında kullanıcıya net, sakin ve güven veren bir kontrol merkezi sunar.
+                  Hesap bilgilerini güncelle, ürünlerini ve görüşmelerini aynı yerden takip et.
                 </p>
                 <p className="mt-2 text-sm font-semibold text-foreground/70">
                   {authUser?.email}
@@ -300,7 +299,7 @@ export function YoremioProfilePage() {
                       : "Oturum"
                   }
                 />
-                <ProfilePill label="Chat" value={String(conversations.length)} />
+                <ProfilePill label="Görüşme" value={String(conversations.length)} />
                 <Button variant="outline" asChild className="w-full bg-white/85 sm:w-auto">
                   <Link href="/">
                     <ArrowLeft aria-hidden />
@@ -325,7 +324,7 @@ export function YoremioProfilePage() {
         ) : null}
 
         <div className="mt-5 grid gap-3 min-[420px]:grid-cols-2 sm:mt-6 xl:grid-cols-4">
-          <ProfileStat icon={ShieldCheck} label="Email" value={authUser?.emailConfirmed ? "Doğrulandı" : "Bekliyor"} />
+          <ProfileStat icon={ShieldCheck} label="E-posta" value={authUser?.emailConfirmed ? "Doğrulandı" : "Bekliyor"} />
           <ProfileStat icon={UserRound} label="Telefon" value={phoneNumber ? "Kayıtlı" : "Eksik"} />
           <ProfileStat icon={MessageCircle} label="Görüşme" value={String(conversations.length)} />
           {hasRole(authUser, "SATICI") ? (
@@ -342,7 +341,7 @@ export function YoremioProfilePage() {
                 <div>
                   <h2 className="text-xl font-bold text-brand-brown">Mağaza profili</h2>
                   <p className="text-sm text-muted-foreground">
-                    Header ve profil ekranında bu mağaza adı görünür.
+                    Alıcılar seni bu mağaza adıyla tanıyacak.
                   </p>
                 </div>
                 <Store className="size-5 text-primary" aria-hidden />
@@ -436,9 +435,9 @@ function ProfileShell({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border/70 bg-[#fbfaf7]/96 shadow-[0_8px_24px_rgba(32,39,52,0.06)]">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-3 sm:h-[76px] sm:px-5">
+        <div className="site-container flex h-[76px] items-center justify-between gap-3">
           <Link href="/" className="min-w-0">
-            <BrandLogo compact className="max-w-[145px] sm:max-w-none" />
+            <BrandLogo compact />
           </Link>
           {onLogout ? (
             <Button variant="outline" onClick={onLogout} className="bg-white/90">

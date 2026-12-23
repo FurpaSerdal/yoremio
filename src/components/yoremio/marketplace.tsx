@@ -121,6 +121,7 @@ export function YoremioMarketplace() {
   );
   const [productsState, setProductsState] = useState<LoadState>("loading");
   const [selectedProduct, setSelectedProduct] = useState<ProductDto | null>(null);
+  const [productDetailRequested, setProductDetailRequested] = useState(false);
   const [smartAlternatives, setSmartAlternatives] = useState<SmartAlternativesDto | null>(null);
   const [planliGonderimler, setPlanliGonderimler] = useState<PlanliGonderimDto[]>([]);
   const [ortakAlimlar, setOrtakAlimlar] = useState<OrtakAlimDto[]>([]);
@@ -206,7 +207,8 @@ export function YoremioMarketplace() {
   }, [chatContext]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById("main-content")?.focus({ preventScroll: true });
   }, [screen]);
 
   const showToast = useCallback(
@@ -1363,6 +1365,16 @@ export function YoremioMarketplace() {
     setPage(1);
   };
 
+  const navigate = (nextScreen: Screen, section?: "favorites" | "chat" | "demands") => {
+    if (nextScreen === "discover") setProductDetailRequested(false);
+    if (section) {
+      if (!authUser) { setScreen("login"); return; }
+      if (section === "chat" && hasRole(authUser, "SATICI")) { setSellerTab("chat"); setScreen("seller"); return; }
+      if (hasRole(authUser, "ALICI")) { setBuyerTab(section); setScreen("buyer"); return; }
+    }
+    setScreen(nextScreen);
+  };
+
   const modalLayer = (
     <>
       <ConfirmModal
@@ -1492,6 +1504,7 @@ export function YoremioMarketplace() {
           }}
           onOpenProduct={(product) => {
             setSelectedProduct(product);
+            setProductDetailRequested(true);
             setScreen("discover");
           }}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
@@ -1505,7 +1518,7 @@ export function YoremioMarketplace() {
             setOpenMarketOpen(true);
           }}
           onJoinOrtakAlim={handleJoinOrtakAlim}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
           onRetry={() => void loadProducts()}
         />
@@ -1518,6 +1531,7 @@ export function YoremioMarketplace() {
     return (
       <>
         <DiscoveryScreen
+          initialDetailOpen={productDetailRequested}
           authUser={authUser}
           sellerProfile={sellerProfile}
           notificationUnreadCount={unreadCount}
@@ -1641,7 +1655,7 @@ export function YoremioMarketplace() {
           onGoReviews={(product) => void openReviewsForProduct(product)}
           onClearFilters={handleClearFilters}
           onRetry={() => void loadProducts()}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
         />
         {modalLayer}
@@ -1654,7 +1668,7 @@ export function YoremioMarketplace() {
       <>
         <LoginScreen
           onBack={() => setScreen("home")}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onAuthComplete={handleAuthComplete}
           onNeedsVerification={(email) => {
             setPendingVerifyEmail(email);
@@ -1683,7 +1697,7 @@ export function YoremioMarketplace() {
           locations={bootstrap?.locations}
           cities={bootstrap?.cities}
           onBack={() => setScreen("home")}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onRegistered={(email) => {
             setPendingVerifyEmail(email);
             setScreen("verify");
@@ -1702,7 +1716,7 @@ export function YoremioMarketplace() {
           locations={bootstrap?.locations}
           cities={bootstrap?.cities}
           onBack={() => setScreen("home")}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onRegistered={(email) => {
             setPendingVerifyEmail(email);
             setScreen("verify");
@@ -1721,7 +1735,7 @@ export function YoremioMarketplace() {
           initialEmail={pendingVerifyEmail}
           devVerificationInboxEnabled={devVerificationInboxEnabled}
           onBack={() => setScreen("home")}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           showToast={showToast}
         />
         {modalLayer}
@@ -1805,12 +1819,13 @@ export function YoremioMarketplace() {
           onInspectDemand={(id) => setInspectedDemandId(id)}
           onOpenProduct={(product) => {
             setSelectedProduct(product);
+            setProductDetailRequested(true);
             setScreen("discover");
           }}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
           onToggleFavorite={handleToggleFavorite}
           onSaveProfile={handleSaveBuyerProfile}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
         />
         {modalLayer}
@@ -1905,7 +1920,7 @@ export function YoremioMarketplace() {
           onUpdateOrtakAlimStatus={handleUpdateOrtakAlimStatus}
           onInspectDemand={(id) => setInspectedDemandId(id)}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
         />
         {modalLayer}
@@ -2084,7 +2099,7 @@ export function YoremioMarketplace() {
               },
             });
           }}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
         />
         {modalLayer}
@@ -2096,6 +2111,8 @@ export function YoremioMarketplace() {
     return (
       <>
         <ReviewsScreen
+          query={query}
+          onQueryChange={setQuery}
           authUser={authUser}
           sellerProfile={sellerProfile}
           notificationUnreadCount={unreadCount}
@@ -2197,7 +2214,7 @@ export function YoremioMarketplace() {
             });
           }}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onLogout={handleLogout}
         />
         {modalLayer}
@@ -2208,6 +2225,8 @@ export function YoremioMarketplace() {
   return (
     <>
       <GlobalStatesScreen
+        query={query}
+        onQueryChange={setQuery}
         authUser={authUser}
         sellerProfile={sellerProfile}
         notifications={notifications}
@@ -2252,7 +2271,7 @@ export function YoremioMarketplace() {
           }
           setScreen(dashboardScreenFor(authUser));
         }}
-        onNavigate={setScreen}
+        onNavigate={navigate}
         onLogout={handleLogout}
         showToast={showToast}
       />

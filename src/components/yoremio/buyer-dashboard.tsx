@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { CatalogCard } from "./catalog-card";
 import { useMemo, useState } from "react";
 import {
   Bell,
@@ -35,7 +36,6 @@ import {
   Field,
   LocationFields,
   MetricCard,
-  MiniProductButton,
   MobileBottomNav,
   Panel,
   type ChatContextSelection,
@@ -282,7 +282,7 @@ export function BuyerDashboard({
     <>
       <DashboardFrame
         variant="light"
-        title="Alıcı Kontrol Paneli"
+        title="Yöremio hesabım"
         subtitle="Açtığın ürün taleplerini, üretici tekliflerini ve canlı sohbetlerini buradan yönet."
         authUser={authUser}
         notificationUnreadCount={notificationUnreadCount}
@@ -292,7 +292,7 @@ export function BuyerDashboard({
       >
         <div className="space-y-6">
           {/* Quick Top Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-[linear-gradient(120deg,#f5fbf5,#ffffff)] p-4">
+          <div className="workspace-banner flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-brand-brown">
                 Yeni bir yöresel ürün mü arıyorsun?
@@ -742,14 +742,8 @@ export function BuyerDashboard({
                   description="Daha fazla ürün inceledikçe ve favori ekledikçe sana uygun ürünler burada listelenecek."
                 />
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {recommended.map((product) => (
-                    <MiniProductButton
-                      key={product.id}
-                      product={product}
-                      onClick={() => onOpenProduct(product)}
-                    />
-                  ))}
+                <div className="catalog-grid workspace-catalog-grid">
+                  {recommended.slice(0, showOverview ? 4 : recommended.length).map((product) => <CatalogCard key={product.id} product={product} favorite={favorites.some((saved) => saved.id === product.id)} favoritesEnabled={favoritesEnabled} onOpen={() => onOpenProduct(product)} onFavorite={() => onToggleFavorite(product.id)} onOpenStorefront={product.saticiId ? () => onOpenStorefront(product.saticiId) : undefined} />)}
                 </div>
               )}
             </Panel>
@@ -1074,6 +1068,7 @@ export function BuyerDashboard({
 
       <MobileBottomNav
         activeScreen="buyer"
+        activeSection={activeTab === "chat" ? "chat" : undefined}
         authUser={authUser}
         unreadMessages={unreadMessageCount}
         onNavigate={onNavigate}

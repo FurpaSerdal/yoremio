@@ -2,25 +2,21 @@
 
 import Image from "next/image";
 import { useMemo } from "react";
+import { CatalogCard, CatalogSkeleton } from "./catalog-card";
 import { MarketplaceIntro, MarketplaceCategories } from "@/components/yoremio/marketplace-intro";
 import {
   ArrowRight,
-  Award,
   CalendarClock,
   CheckCircle2,
   ClipboardList,
   Compass,
-  Film,
-  Heart,
   MapPin,
   MessageCircle,
   ShieldCheck,
   Snowflake,
   Sparkles,
-  Star,
   Store,
   Truck,
-  UserRound,
   Users,
 } from "lucide-react";
 
@@ -37,10 +33,7 @@ import {
 import {
   hasRole,
   ortakAlimStatusMeta,
-  productImage,
-  productLocation,
   sellerCoverImage,
-  sellerName,
   type AuthState,
   type LoadState,
   type Screen,
@@ -54,7 +47,7 @@ import type {
   ProductDto,
   SellerProfileDto,
 } from "@/lib/api";
-import { cn, formatPrice, formatShortDate } from "@/lib/utils";
+import { formatPrice, formatShortDate } from "@/lib/utils";
 
 const workflowSteps = [
   {
@@ -179,82 +172,25 @@ export function HomeScreen({
       <MarketplaceCategories categories={categories} selectedId={selectedCategoryId} onSelect={onSelectCategory} />
 
       {/* Main Content Container */}
-      <div className="mx-auto max-w-[1320px] space-y-16 px-5 py-10 sm:px-8 sm:py-14">
+      <div className="site-container home-sections">
         {/* Quick Filter Chips & Product Grid */}
         <section>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="section-title">
-                Yörenin en güzel halleri.
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Mevsiminden, yöresinden, doğrudan üreticisinden.
-              </p>
+          <div className="section-heading">
+            <div><p className="eyebrow">ÜRETİCİDEN SEÇTİKLERİMİZ</p><h2 className="section-title">Yörenin en güzel halleri.</h2><p className="section-description">Mevsiminden, yöresinden, doğrudan üreticisinden.</p></div>
+            <Button type="button" variant="outline" onClick={() => onNavigate("discover")}>Tüm ürünleri keşfet <ArrowRight aria-hidden /></Button>
+          </div>
+          <div className="catalog-toolbar">
+            <div className="filter-tabs scroll-shelf" aria-label="Öne çıkan ürün filtreleri">
+              <button type="button" aria-pressed={!verifiedOnly && sort === "newest"} onClick={() => { onToggleVerifiedOnly(false); onSelectSort("newest"); }}>Yeni gelenler</button>
+              <button type="button" aria-pressed={verifiedOnly} onClick={() => onToggleVerifiedOnly(!verifiedOnly)}><ShieldCheck size={14} aria-hidden /> Doğrulanmış üretici</button>
+              <button type="button" aria-pressed={sort === "top_rated"} onClick={() => onSelectSort("top_rated")}>En beğenilenler</button>
             </div>
-            <div className="scroll-shelf flex items-center gap-2 overflow-x-auto pb-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleVerifiedOnly(false);
-                  onSelectSort("newest");
-                }}
-                className={cn(
-                  "shrink-0 snap-start rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
-                  !verifiedOnly && sort === "newest"
-                    ? "border-primary bg-primary text-white shadow-xs"
-                    : "border-border bg-white text-muted-foreground hover:border-primary/40",
-                )}
-              >
-                Yeni gelenler
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleVerifiedOnly(!verifiedOnly)}
-                className={cn(
-                  "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,border-color,background-color,color] duration-150 active:scale-95",
-                  verifiedOnly
-                    ? "border-primary bg-primary text-white shadow-xs"
-                    : "border-border bg-white text-muted-foreground hover:border-primary/40",
-                )}
-              >
-                <ShieldCheck className="size-3.5" aria-hidden />
-                Doğrulanmış Üretici
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectSort("top_rated")}
-                className={cn(
-                  "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
-                  sort === "top_rated"
-                    ? "border-primary bg-primary text-white"
-                    : "border-border bg-white text-muted-foreground hover:border-primary/40",
-                )}
-              >
-                En Yüksek Puan
-              </button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="shrink-0 font-bold text-primary"
-                onClick={() => onNavigate("discover")}
-              >
-                Tümünü Gör
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            </div>
+            <span className="catalog-count" aria-live="polite">{visibleProducts.length} ürün keşfini bekliyor</span>
           </div>
 
           <div className="mt-5">
             {productsState === "loading" && products.length === 0 ? (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                {Array.from({ length: 5 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-72 animate-pulse rounded-2xl border border-border bg-white/80"
-                  />
-                ))}
-              </div>
+              <CatalogSkeleton />
             ) : productsState === "error" && products.length === 0 ? (
               <Card className="p-6 text-center">
                 <p className="font-bold text-brand-brown">Ürünler şu an yüklenemedi.</p>
@@ -281,9 +217,9 @@ export function HomeScreen({
                 </Button>
               </Card>
             ) : (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-6">
+              <div className="catalog-grid">
                 {visibleProducts.map((product) => (
-                  <HomeProductCard
+                  <CatalogCard
                     key={product.id}
                     product={product}
                     favorite={favoriteIds.has(product.id)}
@@ -304,19 +240,15 @@ export function HomeScreen({
 
         {/* Featured Sellers Trust Showcase */}
         {featuredSellers.length > 0 ? (
-          <section id="featured-sellers-section">
-            <PanelHeader
-              title="İşin kalbindeki üreticiler"
-              action="Tüm Mağazaları Keşfet"
-              onAction={() => onNavigate("discover")}
-            />
+          <section id="featured-sellers-section" className="producers-section">
+            <div className="section-heading"><div><p className="eyebrow">EMEĞİNİ VEREN İNSANLAR</p><h2 className="section-title">İşin kalbindeki üreticiler.</h2></div><p className="section-description max-w-sm">Ürünün geldiği yeri, arkasındaki emeği tanı.</p></div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {featuredSellers.map((seller) => (
+              {featuredSellers.slice(0, 4).map((seller) => (
                 <Card
                   key={seller.kullaniciId}
-                  className="hover-lift group overflow-hidden rounded-2xl border-border/90 bg-white"
+                  className="producer-card hover-lift group overflow-hidden rounded-2xl border-border bg-white shadow-none"
                 >
-                  <div className="relative h-28 bg-[#eef5ea]">
+                  <div className="relative h-40 bg-[#eef5ea]">
                     <Image
                       src={sellerCoverImage(seller)}
                       alt={seller.magazaAdi}
@@ -366,17 +298,17 @@ export function HomeScreen({
           </section>
         ) : null}
 
-        {/* Planned Shipments to City ("Şehrime Gelen Ürünler") */}
+        {/* Planned Shipments to City ("PLANLI SEVKİYATLAR") */}
         {planliGonderimler.length > 0 || cities.length > 0 ? (
-          <section className="rounded-3xl border border-sky-200/80 bg-[linear-gradient(135deg,#f4faff_0%,#ffffff_60%,#f5faf5_100%)] p-5 shadow-xs sm:p-6">
+          <section className={planliGonderimler.length === 1 ? "delivery-section is-single" : "delivery-section"}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
+                <span className="eyebrow">
                   <Truck className="size-3.5" aria-hidden />
                   Şehrime Gelen Ürünler
                 </span>
-                <h2 className="mt-2 font-serif text-xl font-bold text-[#14271c] sm:text-2xl">
-                  Planlı Üretici Sevkiyatları
+                <h2 className="section-title mt-2">
+                  Yörenden şehrine doğru.
                 </h2>
                 <p className="text-xs text-muted-foreground sm:text-sm">
                   Yöreden doğrudan şehrine çıkacak taze sevkiyatları gör; son talep tarihinden önce üreticiye ulaş.
@@ -488,15 +420,17 @@ export function HomeScreen({
 
         {/* Yöremio Ortak Alım Campaigns */}
         {ortakAlimlar.length > 0 ? (
-          <section>
+          <section className={ortakAlimlar.length === 1 ? "community-section is-single" : "community-section"}>
+            <div><p className="eyebrow mb-3">AYNI SOFRANIN ETRAFINDA</p>
             <PanelHeader
-              title="Yöremio Ortak Alım Kampanyaları"
+              title="Birlikte almanın güzelliği."
               action={hasRole(authUser, "ALICI") ? "Tüm Kampanyalar & Katılımım" : undefined}
               onAction={hasRole(authUser, "ALICI") ? () => onNavigate("buyer") : undefined}
             />
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Aynı üründe bir araya gelerek üreticiden toptan avantajlı birim fiyatla ortak alım oluşturun.
             </p>
+            </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ortakAlimlar.slice(0, 6).map((campaign) => {
                 const status = ortakAlimStatusMeta(campaign.durum);
@@ -509,7 +443,7 @@ export function HomeScreen({
                 return (
                   <Card
                     key={campaign.id}
-                    className="flex flex-col justify-between rounded-2xl border-emerald-200/80 bg-white p-4 shadow-xs"
+                    className="flex flex-col justify-between rounded-2xl border-border bg-white p-5 shadow-none"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -545,7 +479,7 @@ export function HomeScreen({
                             {campaign.toplamTalepMiktari} {campaign.birim || "adet"}
                           </span>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-emerald-100">
+                        <div role="progressbar" aria-label="Katılımcı hedefi" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-emerald-100">
                           <div
                             className="h-full rounded-full bg-primary transition-all"
                             style={{ width: `${progress}%` }}
@@ -584,136 +518,13 @@ export function HomeScreen({
           </section>
         ) : null}
 
-        {/* How It Works Presentation Strip */}
-        <section className="workflow-section rounded-3xl p-6 sm:p-10">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-primary">
-                <Award className="size-3.5" aria-hidden />
-                Yöremio Nasıl Çalışır?
-              </span>
-              <h2 className="mt-2 font-serif text-2xl font-bold text-[#14271c] sm:text-3xl">
-                İyi bir tanışmayla başlar.
-              </h2>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="self-start rounded-xl bg-white font-bold"
-              onClick={() => onNavigate("discover")}
-            >
-              Hemen Talep Oluştur
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-            {workflowSteps.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-border/80 bg-white/95 p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "grid size-10 place-items-center rounded-xl border",
-                        item.tone,
-                      )}
-                    >
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <span className="font-serif text-2xl font-bold text-muted-foreground/30 tabular-nums">
-                      {item.step}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-base font-bold text-brand-brown">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+        <section className="workflow-section" aria-labelledby="workflow-title">
+          <div className="section-heading"><div><p className="eyebrow">YÖREMİO NASIL ÇALIŞIR?</p><h2 className="section-title" id="workflow-title">İyi bir tanışmayla başlar.</h2></div><p className="section-description max-w-sm">Ürününü seç, ihtiyacını anlat. Gerisini üreticisiyle birlikte konuş.</p></div>
+          <ol className="workflow-grid">{workflowSteps.map((item) => <li key={item.step}><span className="workflow-number">{item.step}</span><item.icon size={22} strokeWidth={1.5} aria-hidden /><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>
         </section>
-
-        {/* Dual Role Presentation Showcase */}
-        <section className="grid gap-4 lg:grid-cols-2">
-          <Card className="relative overflow-hidden rounded-3xl border-emerald-200/80 bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-primary">
-                <UserRound className="size-3.5" aria-hidden />
-                Alıcılar İçin Şeffaf Deneyim
-              </span>
-              <span className="text-xs font-semibold text-muted-foreground">Doğrudan Erişim</span>
-            </div>
-            <h3 className="mt-3 font-serif text-xl font-bold text-[#14271c] sm:text-2xl">
-              Aradığın Ürünü Özelleştirerek Talep Et
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              İstediğin miktarı ve ambalaj/teslim notunu doğrudan üreticiye ilet; gelen fiyat tekliflerini tek panelden kabul veya reddet.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                className="rounded-xl font-semibold"
-                onClick={() => onNavigate("discover")}
-              >
-                Ürünlere Göz At
-              </Button>
-              {!authUser ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="rounded-xl font-bold"
-                  onClick={() => onNavigate("buyer-register")}
-                >
-                  Alıcı Hesabı Aç
-                </Button>
-              ) : null}
-            </div>
-          </Card>
-
-          <Card className="relative overflow-hidden rounded-3xl border-amber-200/80 bg-[linear-gradient(135deg,#fffef9_0%,#f7fbf6_100%)] p-5 shadow-xs sm:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
-                <Store className="size-3.5" aria-hidden />
-                Yerel Üreticiler İçin Vitrin
-              </span>
-              <span className="text-xs font-semibold text-muted-foreground">Güven Puanlı Mağaza</span>
-            </div>
-            <h3 className="mt-3 font-serif text-xl font-bold text-[#14271c] sm:text-2xl">
-              Fotoğraf, Video ve Tekliflerle Satışını Yönet
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Üretim hikayeni paylaş, gelen taleplere anlık birim fiyat teklifi gönder, doğrulanmış satıcı rozeti ve yüksek güven puanı ile öne çık.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {hasRole(authUser, "SATICI") ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  className="rounded-xl font-semibold"
-                  onClick={() => onNavigate("seller")}
-                >
-                  Satıcı Paneline Git
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  className="rounded-xl font-semibold"
-                  onClick={() => onNavigate("seller-register")}
-                >
-                  Mağazanı Hemen Aç
-                </Button>
-              )}
-            </div>
-          </Card>
+        <section className="join-section" aria-label="Yöremio’ya katıl">
+          <div className="join-buyer"><p className="eyebrow">SOFRANA GÜZEL BİR BAŞLANGIÇ</p><h2 className="section-title">Aradığın lezzete,<br />bir tanışma kadar yakınsın.</h2><p>İhtiyacını doğrudan üreticiye anlat. Miktarı, fiyatı ve teslimat detaylarını birlikte belirle.</p><Button type="button" variant="outline" onClick={() => onNavigate(authUser ? "discover" : "buyer-register")}>{authUser ? "Ürünleri keşfet" : "Aramıza katıl"}<ArrowRight aria-hidden /></Button></div>
+          <div className="join-seller"><Store size={30} strokeWidth={1.4} aria-hidden /><p className="eyebrow">BU HİKÂYEDE SENİN DE YERİN VAR</p><h2 className="section-title">Emeğini daha çok<br />insanla buluştur.</h2><p>Ürünlerine bir vitrin aç. Hikâyeni paylaş, yeni alıcılarla doğrudan tanış.</p><Button type="button" onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "seller-register")}>{hasRole(authUser, "SATICI") ? "Mağazana git" : "Üretici olarak katıl"}<ArrowRight aria-hidden /></Button></div>
         </section>
       </div>
 
@@ -727,123 +538,5 @@ export function HomeScreen({
         onNavigate={onNavigate}
       />
     </div>
-  );
-}
-
-function HomeProductCard({
-  product,
-  favorite,
-  favoritesEnabled,
-  onOpen,
-  onOpenStorefront,
-  onFavorite,
-}: {
-  product: ProductDto;
-  favorite: boolean;
-  favoritesEnabled: boolean;
-  onOpen: () => void;
-  onOpenStorefront?: () => void;
-  onFavorite: () => void;
-}) {
-  return (
-    <Card className="home-product-card hover-lift group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-white shadow-none">
-      <div className="relative aspect-[1.13] overflow-hidden rounded-2xl bg-[#f2f5f0]">
-        <button type="button" onClick={onOpen} className="block size-full text-left active:opacity-90">
-          <Image
-            src={productImage(product)}
-            alt={product.adi}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-cover transition duration-300 group-hover:scale-105"
-          />
-        </button>
-
-        <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
-          {product.saticiDogrulanmis ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-primary shadow-xs">
-              <ShieldCheck className="size-3" aria-hidden />
-              Doğrulanmış
-            </span>
-          ) : null}
-          {product.yeniHasatMi ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-              Yeni Hasat
-            </span>
-          ) : null}
-          {(product.videolar?.length ?? 0) > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-              <Film className="size-3" aria-hidden />
-              Video
-            </span>
-          ) : null}
-          {product.stokMiktari > 0 && product.stokMiktari <= 5 ? (
-            <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-              Son {product.stokMiktari}
-            </span>
-          ) : null}
-        </div>
-
-        {favoritesEnabled ? (
-          <button
-            type="button"
-            onClick={onFavorite}
-            aria-label={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-            className={cn(
-              "absolute right-2 top-2 grid size-8 place-items-center rounded-full border border-white/70 bg-white/90 shadow-xs backdrop-blur-xs transition-[transform,color] duration-150 hover:scale-105 active:scale-90",
-              favorite ? "text-red-500" : "text-muted-foreground hover:text-red-500",
-            )}
-          >
-            <Heart className={cn("size-4", favorite && "fill-current")} aria-hidden />
-          </button>
-        ) : null}
-      </div>
-
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <button type="button" onClick={onOpen} className="text-left">
-          <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-primary">
-            {product.adi}
-          </h3>
-        </button>
-
-        <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-          {onOpenStorefront ? (
-            <button
-              type="button"
-              onClick={onOpenStorefront}
-              className="truncate text-left font-bold text-primary hover:underline"
-            >
-              {sellerName(product)}
-            </button>
-          ) : (
-            <span className="truncate">{sellerName(product)}</span>
-          )}
-        </div>
-        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-          {productLocation(product)}
-        </p>
-
-        <div className="mt-auto pt-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-base font-bold text-primary tabular-nums sm:text-lg">
-              {formatPrice(product.fiyat)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 tabular-nums">
-              <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden />
-              {(product.ortalamaPuan ?? 0).toFixed(1)}
-            </span>
-          </div>
-
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={onOpen}
-            className="mt-2.5 h-8 w-full rounded-xl text-xs font-semibold"
-          >
-            Ürünü keşfet
-          </Button>
-        </div>
-      </div>
-    </Card>
   );
 }

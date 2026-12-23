@@ -271,7 +271,7 @@ export function SellerDashboard({
       >
         <div className="space-y-6">
           {/* Store Banner & Primary Actions */}
-          <Card className="flex flex-col gap-4 rounded-2xl border-emerald-200/80 bg-[linear-gradient(125deg,#ffffff_0%,#f2f9f2_100%)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <Card className="workspace-banner flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <TrustDial score={trustScore} />
               <div className="min-w-0">
@@ -838,6 +838,7 @@ export function SellerDashboard({
 
       <MobileBottomNav
         activeScreen="seller"
+        activeSection={activeTab === "chat" ? "chat" : undefined}
         authUser={authUser}
         unreadMessages={unreadMessageCount}
         onNavigate={onNavigate}
@@ -994,7 +995,7 @@ export function SellerProductScreen({
     categories.find((c) => c.id === Number(kategoriId))?.adi ?? "Kategori";
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main-content" tabIndex={-1} className="editor-form-screen min-h-screen px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[1160px] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onBack} className="bg-white">
@@ -1418,7 +1419,7 @@ export function SellerProfileScreen({
   const activeCoverSrc = coverPreview || (profile?.kapakResimUrl ? mediaImageSrc(profile.kapakResimUrl) : null);
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f6f8f5] px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main-content" tabIndex={-1} className="editor-form-screen min-h-screen px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[980px] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onBack} className="bg-white">

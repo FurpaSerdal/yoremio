@@ -981,7 +981,7 @@ function AuthShell({
           <BrandLogo compact />
         </div>
 
-        <Card className="grid overflow-hidden rounded-3xl border-border bg-white shadow-none lg:grid-cols-[0.95fr_1.05fr]">
+        <Card className="auth-layout grid overflow-hidden border-border bg-white shadow-none">
           <div className="auth-story relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
             <div className="relative z-10 space-y-4">
               <p className="text-[10px] font-semibold tracking-[0.2em] text-[#e5ce87]">İYİ Kİ YOLUN BURAYA DÜŞTÜ.</p>
@@ -1010,7 +1010,7 @@ function AuthShell({
             </ul>
           </div>
 
-          <div className="p-6 sm:p-10 lg:px-12 lg:py-12">
+          <div className="auth-form">
             <p className="eyebrow mb-3">YÖREMİO HESABIN</p>
             <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">{title}</h1>
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{subtitle}</p>

@@ -5,7 +5,7 @@
   --background: #faf9f5;
   --foreground: #253c31;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #253c31;
   --primary: #006b35;
   --primary-foreground: #ffffff;
   --secondary: #eef7ef;
@@ -66,6 +66,7 @@ body {
 }
 
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
   -webkit-tap-highlight-color: transparent;
@@ -127,25 +128,25 @@ textarea {
   .surface-glass {
     border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+    box-shadow: var(--surface-shadow);
   }
 
   .surface-soft {
     border: 1px solid var(--border);
     background: #ffffff;
-    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+    box-shadow: var(--surface-shadow);
   }
 
   .y-card {
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+    box-shadow: var(--surface-shadow);
   }
 
   .y-card-flat {
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 16px;
     background: #ffffff;
   }
 

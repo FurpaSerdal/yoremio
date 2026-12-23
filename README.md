@@ -47,4 +47,8 @@ Yeni görünüm; mevcut Yöremio logosunu ve yeşil rengini, sıcak açık zemin
 - Ürün, üretici, yorum, stok ve güven bilgileri API verisinden gelir; pazarlama görselleri gerçek ürün kaydı olarak sunulmaz.
 - API sözleşmesinin güncel kopyası `API_DOCUMENTATION.md` dosyasındadır.
 
-Önemli: yerel `main`, `furpa/main` ile aynı geçmişi izler; `origin/main` daha eski bir noktadadır. Remote dalları kontrol etmeden eski kopyayı çekmeyin.
+## GitHub ve canlı yayın
+
+Asıl arayüz deposu: [FurpaSerdal/yoremio](https://github.com/FurpaSerdal/yoremio). `origin` bu depoyu izler. Vercel, `main` dalını üretime dağıtır: [yoremio.vercel.app](https://yoremio.vercel.app).
+
+Ürün kartları ve yükleme durumları `catalog-card.tsx` içinde ortaktır. Yerleşim, boşluklar ve responsive kurallar `redesign.css`; ürün kartına özel stiller `catalog-card.module.css` içindedir. Dialoglar `use-dialog.ts` ile odak yönetimi, Escape ile kapanma ve arka plan kaydırma kilidi kullanır.

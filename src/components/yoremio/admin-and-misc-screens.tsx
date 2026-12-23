@@ -1329,6 +1329,8 @@ function AdminCommentsModerationPanel({
 
 export function ReviewsScreen({
   authUser,
+  query,
+  onQueryChange,
   sellerProfile,
   notificationUnreadCount,
   unreadMessageCount,
@@ -1350,6 +1352,8 @@ export function ReviewsScreen({
   onLogout,
 }: {
   authUser: AuthState | null;
+  query: string;
+  onQueryChange: (value: string) => void;
   sellerProfile?: SellerProfileDto | null;
   notificationUnreadCount: number;
   unreadMessageCount?: number;
@@ -1384,8 +1388,8 @@ export function ReviewsScreen({
           sellerProfile={sellerProfile}
           notificationUnreadCount={notificationUnreadCount}
           unreadMessageCount={unreadMessageCount}
-          query=""
-          setQuery={() => {}}
+          query={query}
+          setQuery={onQueryChange}
           activeScreen="reviews"
           onNavigate={onNavigate}
           onLogout={onLogout}
@@ -1418,8 +1422,8 @@ export function ReviewsScreen({
         sellerProfile={sellerProfile}
         notificationUnreadCount={notificationUnreadCount}
         unreadMessageCount={unreadMessageCount}
-        query=""
-        setQuery={() => {}}
+        query={query}
+        setQuery={onQueryChange}
         activeScreen="reviews"
         onNavigate={onNavigate}
         onLogout={onLogout}
@@ -1774,6 +1778,8 @@ export function ReviewsScreen({
 
 export function GlobalStatesScreen({
   authUser,
+  query,
+  onQueryChange,
   sellerProfile,
   notifications,
   unreadCount,
@@ -1788,6 +1794,8 @@ export function GlobalStatesScreen({
   showToast,
 }: {
   authUser: AuthState | null;
+  query: string;
+  onQueryChange: (value: string) => void;
   sellerProfile?: SellerProfileDto | null;
   notifications: NotificationDto[];
   unreadCount: number;
@@ -1817,14 +1825,15 @@ export function GlobalStatesScreen({
         sellerProfile={sellerProfile}
         notificationUnreadCount={unreadCount}
         unreadMessageCount={unreadMessageCount}
-        query=""
-        setQuery={() => {}}
+        query={query}
+        setQuery={onQueryChange}
         activeScreen="states"
         onNavigate={onNavigate}
         onLogout={onLogout}
       />
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1060px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="site-container support-content space-y-6">
+        <div className="section-heading"><div><p className="eyebrow">HER ZAMAN YANINDAYIZ</p><h1 className="section-title mt-3">Bildirimler ve destek</h1><p className="section-description">Hesabındaki gelişmeleri takip et, ihtiyacın olduğunda bize ulaş.</p></div></div>
         <Panel
           title="Bildirimler"
           badge={unreadCount || undefined}

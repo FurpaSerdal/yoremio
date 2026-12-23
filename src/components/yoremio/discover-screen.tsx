@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { CatalogCard, CatalogSkeleton } from "./catalog-card";
+import { useId, useState } from "react";
 import {
   Bell,
   BellRing,
   ChevronLeft,
   ChevronRight,
-  Eye,
   Film,
   Heart,
   LayoutGrid,
@@ -23,7 +23,6 @@ import {
   SlidersHorizontal,
   Snowflake,
   Sparkles,
-  Star,
   Store,
   Truck,
   UserCheck,
@@ -68,10 +67,12 @@ import type {
   SellerProfileDto,
   SmartAlternativesDto,
 } from "@/lib/api";
+import { useDialog } from "@/lib/use-dialog";
 import { cn, formatPrice, formatShortDate } from "@/lib/utils";
 
 export function DiscoveryScreen({
   authUser,
+  initialDetailOpen = false,
   sellerProfile,
   notificationUnreadCount,
   unreadMessageCount,
@@ -139,6 +140,7 @@ export function DiscoveryScreen({
   onLogout,
 }: {
   authUser: AuthState | null;
+  initialDetailOpen?: boolean;
   sellerProfile?: SellerProfileDto | null;
   notificationUnreadCount: number;
   unreadMessageCount?: number;
@@ -207,19 +209,10 @@ export function DiscoveryScreen({
 }) {
   const [viewMode, setViewMode] = useState<ProductListMode>("grid");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(initialDetailOpen);
 
-  useEffect(() => {
-    if (!detailOpen && !mobileFiltersOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setDetailOpen(false);
-        setMobileFiltersOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [detailOpen, mobileFiltersOpen]);
+  const filtersDialogRef = useDialog(mobileFiltersOpen, () => setMobileFiltersOpen(false));
+  const detailDialogRef = useDialog(detailOpen, () => setDetailOpen(false));
 
   const activeFilterCount = [
     Boolean(query.trim()),
@@ -321,9 +314,9 @@ export function DiscoveryScreen({
         onOpenStorefront={onOpenStorefront}
       />
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1320px] px-5 py-7 sm:px-8 sm:py-10">
+      <main id="main-content" tabIndex={-1} className="site-container discover-content">
         {/* Editorial Discovery Header & Controls */}
-        <section className="relative mb-7 border-b border-border pb-7">
+        <section className="discover-heading">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -390,6 +383,7 @@ export function DiscoveryScreen({
                 <button
                   type="button"
                   aria-label="Izgara görünümü"
+                  aria-pressed={viewMode === "grid"}
                   onClick={() => setViewMode("grid")}
                   className={cn(
                     "rounded-lg p-1.5 transition-[transform,background-color,color] duration-150 active:scale-95",
@@ -403,6 +397,7 @@ export function DiscoveryScreen({
                 <button
                   type="button"
                   aria-label="Liste görünümü"
+                  aria-pressed={viewMode === "list"}
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "rounded-lg p-1.5 transition-[transform,background-color,color] duration-150 active:scale-95",
@@ -419,10 +414,11 @@ export function DiscoveryScreen({
 
           {/* 1-Click Horizontal Category Ribbon */}
           {categories.length > 0 ? (
-            <div className="scroll-shelf mt-4 flex items-center gap-2 overflow-x-auto border-t border-emerald-200/60 pt-3.5 pb-1">
+            <div className="discovery-categories scroll-shelf">
               <button
                 type="button"
                 onClick={() => onCategoryChange(null)}
+                aria-pressed={categoryId === null}
                 className={cn(
                   "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95",
                   categoryId === null
@@ -439,6 +435,7 @@ export function DiscoveryScreen({
                     key={cat.id}
                     type="button"
                     onClick={() => onCategoryChange(isSelectedCat ? null : cat.id)}
+                    aria-pressed={isSelectedCat}
                     className={cn(
                       "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-[transform,background-color,border-color,color,box-shadow] duration-150 active:scale-95",
                       isSelectedCat
@@ -568,8 +565,8 @@ export function DiscoveryScreen({
         ) : null}
 
         {/* Clean 2-column layout (Zero nested page scrollbars) */}
-        <div className="grid items-start gap-6 lg:grid-cols-[276px_minmax(0,1fr)]">
-          <aside className="hidden lg:block">
+        <div className="discovery-layout">
+          <aside className="discovery-sidebar hidden lg:block">
             <DiscoveryFilters
               locations={locations}
               cities={cities}
@@ -606,14 +603,7 @@ export function DiscoveryScreen({
           {/* Product Results */}
           <section className="min-w-0">
             {productsState === "loading" && productsPage.items.length === 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-72 animate-pulse rounded-2xl border border-border bg-white"
-                  />
-                ))}
-              </div>
+              <CatalogSkeleton count={6} />
             ) : productsState === "error" && productsPage.items.length === 0 ? (
               <EmptyState
                 icon={Search}
@@ -656,7 +646,7 @@ export function DiscoveryScreen({
                 <div
                   className={cn(
                     viewMode === "grid"
-                      ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                      ? "catalog-grid catalog-grid-discovery"
                       : "space-y-3",
                   )}
                 >
@@ -664,179 +654,17 @@ export function DiscoveryScreen({
                     const selected = selectedProduct?.id === product.id;
                     const fav = favoriteIds.has(product.id);
                     return (
-                      <Card
+                      <CatalogCard
                         key={product.id}
-                        className={cn(
-                          "group flex flex-col overflow-hidden rounded-2xl border bg-white transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.988]",
-                          selected
-                            ? "border-primary ring-2 ring-primary/18 shadow-[0_14px_30px_rgba(0,107,53,0.1)]"
-                            : "border-border/90 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-[0_14px_28px_rgba(16,24,40,0.08)]",
-                          viewMode === "list" && "sm:grid sm:grid-cols-[190px_1fr]",
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            "relative overflow-hidden bg-[#f2f5f0]",
-                            viewMode === "grid" ? "aspect-[4/3]" : "h-44 sm:h-full",
-                          )}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleSelectProduct(product)}
-                            className="block size-full text-left"
-                          >
-                            <Image
-                              src={productImage(product)}
-                              alt={product.adi}
-                              fill
-                              sizes="(max-width: 640px) 100vw, 340px"
-                              className="object-cover transition duration-300 group-hover:scale-105"
-                            />
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                          </button>
-
-                          <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap items-start gap-1">
-                            {product.saticiDogrulanmis ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-primary shadow-xs">
-                                <ShieldCheck className="size-3" aria-hidden />
-                                Doğrulanmış
-                              </span>
-                            ) : null}
-                            {product.yeniHasatMi ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                                <Leaf className="size-2.5" aria-hidden />
-                                Yeni Hasat
-                              </span>
-                            ) : null}
-                            {(product.videolar?.length ?? 0) > 0 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                                <Film className="size-3" aria-hidden />
-                                Video
-                              </span>
-                            ) : null}
-                            {product.stokMiktari > 0 && product.stokMiktari <= 5 ? (
-                              <span className="inline-flex items-center rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                                Son {product.stokMiktari}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          {/* Location Overlay on Bottom Image Edge */}
-                          <div className="pointer-events-none absolute bottom-2 left-2.5 right-10 flex items-center justify-between gap-2 text-[11px] font-bold text-white/95 drop-shadow-xs">
-                            <span className="inline-flex items-center gap-1 truncate">
-                              <MapPin className="size-3 shrink-0 text-emerald-300" aria-hidden />
-                              <span className="truncate">{productLocation(product)}</span>
-                            </span>
-                            {selected ? (
-                              <span className="hidden shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white xl:inline-flex">
-                                Seçili
-                              </span>
-                            ) : null}
-                          </div>
-
-                          {favoritesEnabled ? (
-                            <button
-                              type="button"
-                              aria-label={fav ? "Favoriden çıkar" : "Favorilere ekle"}
-                              onClick={() => onToggleFavorite(product.id)}
-                              className={cn(
-                                "absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/92 shadow-xs backdrop-blur-xs transition-[transform,color] duration-150 hover:scale-105 active:scale-90",
-                                fav ? "text-red-500" : "text-muted-foreground hover:text-red-500",
-                              )}
-                            >
-                              <Heart className={cn("size-4", fav && "fill-current")} aria-hidden />
-                            </button>
-                          ) : null}
-                        </div>
-
-                        <div className="flex flex-1 flex-col p-4">
-                          <div className="flex items-start justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleSelectProduct(product)}
-                              className="text-left"
-                            >
-                              <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-brand-brown transition-colors group-hover:text-primary sm:text-base">
-                                {product.adi}
-                              </h3>
-                            </button>
-                            {product.kategoriAdi ? (
-                              <Badge variant="outline" className="shrink-0 bg-[#f9fbf8] text-[10px]">
-                                {product.kategoriAdi}
-                              </Badge>
-                            ) : null}
-                          </div>
-
-                          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                            {product.saticiId ? (
-                              <button
-                                type="button"
-                                onClick={() => onOpenStorefront(product.saticiId!)}
-                                className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
-                              >
-                                <Store className="size-3.5" aria-hidden />
-                                {sellerName(product)}
-                              </button>
-                            ) : (
-                              <span>{sellerName(product)}</span>
-                            )}
-                            {typeof product.goruntulenmeSayisi === "number" && product.goruntulenmeSayisi > 0 ? (
-                              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-muted-foreground/85">
-                                · <Eye className="ml-0.5 size-3" aria-hidden />
-                                {product.goruntulenmeSayisi}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          {product.aciklama ? (
-                            <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                              {product.aciklama}
-                            </p>
-                          ) : null}
-
-                          <div className="mt-2.5 flex flex-wrap gap-1">
-                            {product.birimMiktar ? (
-                              <span className="rounded-md border border-border/70 bg-[#f8faf7] px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                                {product.birimMiktar}
-                              </span>
-                            ) : null}
-                            {product.eldenTeslimVarMi ? (
-                              <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-primary">
-                                Elden Teslim
-                              </span>
-                            ) : null}
-                            {product.kargoVarMi ? (
-                              <span className="rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-                                Kargo
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 mt-3">
-                            <div className="min-w-0">
-                              <span className="block truncate text-base font-bold text-primary tabular-nums sm:text-lg">
-                                {formatPrice(product.fiyat)}
-                              </span>
-                              <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-amber-700">
-                                <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
-                                {(product.ortalamaPuan ?? 0).toFixed(1)}
-                                <span className="font-normal text-muted-foreground">
-                                  ({product.toplamYorum ?? 0})
-                                </span>
-                              </div>
-                            </div>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={selected && detailOpen ? "default" : "secondary"}
-                              className="shrink-0 rounded-xl px-3.5 font-semibold"
-                              onClick={() => handleSelectProduct(product)}
-                            >
-                              İncele
-                            </Button>
-                          </div>
-                        </div>
-                      </Card>
+                        product={product}
+                        selected={selected && detailOpen}
+                        horizontal={viewMode === "list"}
+                        favorite={fav}
+                        favoritesEnabled={favoritesEnabled}
+                        onOpen={() => handleSelectProduct(product)}
+                        onFavorite={() => onToggleFavorite(product.id)}
+                        onOpenStorefront={product.saticiId ? () => onOpenStorefront(product.saticiId!) : undefined}
+                      />
                     );
                   })}
                 </div>
@@ -871,6 +699,9 @@ export function DiscoveryScreen({
       {mobileFiltersOpen ? (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs lg:hidden"
+          ref={filtersDialogRef}
+          tabIndex={-1}
+          aria-label="Ürün filtreleri"
           role="dialog"
           aria-modal="true"
           onClick={(event) => {
@@ -940,13 +771,16 @@ export function DiscoveryScreen({
       {detailOpen && selectedProduct ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs md:items-center md:p-6"
+          ref={detailDialogRef}
+          tabIndex={-1}
+          aria-label={selectedProduct.adi + " ürün ayrıntıları"}
           role="dialog"
           aria-modal="true"
           onClick={(event) => {
             if (event.target === event.currentTarget) setDetailOpen(false);
           }}
         >
-          <div className="animate-soft-reveal flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#f6f8f5] shadow-2xl md:max-h-[88vh] md:max-w-4xl md:rounded-3xl">
+          <div className="product-detail-dialog animate-soft-reveal flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#f6f8f5] shadow-2xl md:max-h-[88vh] md:max-w-4xl md:rounded-3xl">
             <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border/90 md:hidden" aria-hidden />
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-white px-4 py-3 sm:px-6">
               <div className="flex items-center gap-1.5">
@@ -978,8 +812,8 @@ export function DiscoveryScreen({
                 >
                   <ChevronRight className="size-4" />
                 </Button>
-                <span className="ml-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Ürün İnceleme & Talep
+                <span className="ml-1.5 text-[11px] font-semibold text-muted-foreground">
+                  Ürün ayrıntıları
                 </span>
               </div>
               <Button
@@ -1100,6 +934,7 @@ function DiscoveryFilters({
   onMinRatingChange: (value: number | null) => void;
   onClear: () => void;
 }) {
+  const filterId = useId();
   return (
     <Card className="space-y-4 rounded-2xl border-border/90 bg-white p-4 shadow-[0_10px_28px_rgba(16,24,40,0.04)]">
       <div className="flex items-center justify-between border-b border-border pb-3">
@@ -1116,9 +951,9 @@ function DiscoveryFilters({
         </button>
       </div>
 
-      <Field label="Ürün / Açıklama Ara" htmlFor="filter-q">
+      <Field label="Ürün / Açıklama Ara" htmlFor={filterId + "-filter-q"}>
         <Input
-          id="filter-q"
+          id={filterId + "-filter-q"}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Ör: yayla balı, nohut..."
@@ -1136,16 +971,16 @@ function DiscoveryFilters({
         cities={cities}
         cityPlaceholder="İl seç veya yaz"
         districtPlaceholder="İlçe seç veya yaz"
-        cityId="filter-city"
-        districtId="filter-district"
+        cityId={filterId + "-filter-city"}
+        districtId={filterId + "-filter-district"}
       />
 
       {onTeslimatSehirChange || onUretimSehirChange ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
           {onTeslimatSehirChange ? (
-            <Field label="Teslimat Hedef Şehri" htmlFor="filter-del-city">
+            <Field label="Teslimat Hedef Şehri" htmlFor={filterId + "-filter-del-city"}>
               <Input
-                id="filter-del-city"
+                id={filterId + "-filter-del-city"}
                 value={teslimatSehir}
                 onChange={(e) => onTeslimatSehirChange(e.target.value)}
                 placeholder="Ör: Ankara, İstanbul..."
@@ -1153,9 +988,9 @@ function DiscoveryFilters({
             </Field>
           ) : null}
           {onUretimSehirChange ? (
-            <Field label="Üretim (Yöre) Şehri" htmlFor="filter-orig-city">
+            <Field label="Üretim (Yöre) Şehri" htmlFor={filterId + "-filter-orig-city"}>
               <Input
-                id="filter-orig-city"
+                id={filterId + "-filter-orig-city"}
                 value={uretimSehir}
                 onChange={(e) => onUretimSehirChange(e.target.value)}
                 placeholder="Ör: Kars, Hatay..."
@@ -1167,9 +1002,9 @@ function DiscoveryFilters({
 
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
-          <Field label="En Az (₺)" htmlFor="filter-min">
+          <Field label="En Az (₺)" htmlFor={filterId + "-filter-min"}>
             <Input
-              id="filter-min"
+              id={filterId + "-filter-min"}
               type="number"
               min="0"
               value={minPrice}
@@ -1177,9 +1012,9 @@ function DiscoveryFilters({
               placeholder="0"
             />
           </Field>
-          <Field label="En Çok (₺)" htmlFor="filter-max">
+          <Field label="En Çok (₺)" htmlFor={filterId + "-filter-max"}>
             <Input
-              id="filter-max"
+              id={filterId + "-filter-max"}
               type="number"
               min="0"
               value={maxPrice}
@@ -1450,6 +1285,8 @@ export function ProductDetailPanel({
                 key={`${item.kind}-${item.id}`}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
+                aria-label={(item.kind === "video" ? "Video " : "Fotoğraf ") + (idx + 1)}
+                aria-pressed={selectedIdx === idx}
                 className={cn(
                   "relative size-12 shrink-0 snap-start overflow-hidden rounded-lg border-2 transition-[transform,border-color,opacity,box-shadow] duration-150 active:scale-95",
                   selectedIdx === idx
@@ -1471,7 +1308,7 @@ export function ProductDetailPanel({
 
         <div className="mt-auto space-y-3 p-4">
           {/* Producer Card */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-white p-3 shadow-2xs">
+          <div className="product-producer-row flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-white p-3 shadow-none">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <Store className="size-4 shrink-0 text-primary" aria-hidden />
