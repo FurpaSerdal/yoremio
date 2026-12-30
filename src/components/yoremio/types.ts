@@ -167,8 +167,20 @@ export function clearStoredSession() {
   });
 }
 
+const demoCovers = new Set([
+  "kurutulmus-elma-dilimi", "koy-yumurtasi", "yayla-bali",
+  "dag-cilegi-receli", "ata-tohumu-domates", "tas-degirmen-kirmizi-mercimek",
+  "organik-karsari-peyniri", "taze-kivircik-marul",
+]);
+
+export function isSample(product: ProductDto) {
+  return product.resimler?.[0]?.url?.startsWith("/demo-media/") ?? false;
+}
+
 export function mediaImageSrc(path?: string | null) {
   const image = path?.trim();
+  const slug = image?.match(/^\/demo-media\/([a-z0-9-]+)\/resimler\/1\.jpg$/)?.[1];
+  if (slug && demoCovers.has(slug)) return "/products/demo/" + slug + ".webp";
   if (!image) return productPlaceholderImage;
   if (image.startsWith("/products/")) return image;
   return mediaUrl(image) || productPlaceholderImage;

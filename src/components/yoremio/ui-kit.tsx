@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowUpRight,
   AlertCircle,
   Bell,
   Check,
@@ -119,14 +120,15 @@ export function PublicHeader({
         <nav className="header-nav" aria-label="Ana menü">
           <button type="button" aria-current={activeScreen === "discover" ? "page" : undefined} onClick={() => onNavigate("discover")}>Ürünleri keşfet</button>
           <button type="button" onClick={() => { onNavigate("home"); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("featured-sellers-section")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }))); }}>Üreticilerimiz</button>
+          {activeScreen === "home" && <button type="button" onClick={() => document.getElementById("workflow-title")?.scrollIntoView({ block: "center" })}>Nasıl çalışır?</button>}
           {!authUser && (
-            <button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button>
+            <button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl <ArrowUpRight size={15} aria-hidden /></button>
           )}
         </nav>
         <form role="search" onSubmit={handleSearch} className="header-search"><div><Input type="search" aria-label="Ürün, yöre veya üretici ara" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" /><button type="submit" aria-label="Ara"><Search size={16} aria-hidden /></button></div></form>
         <div className="header-actions">
           {(!authUser || hasRole(authUser, "ALICI")) ? <IconButton label="Favorilerim" icon={Heart} onClick={() => onNavigate(buyerScreenFor(authUser), "favorites")} className="hidden xl:grid" /> : null}
-          {authUser ? <><IconButton label="Bildirimlerim" icon={Bell} badge={notificationUnreadCount} onClick={() => onNavigate("states")} className="hidden sm:grid" /><IconButton label="Mesajlarım" icon={MessageCircle} badge={unreadMessageCount} onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer", "chat")} className="hidden xl:grid" /><Button size="sm" variant="secondary" className="max-w-32 sm:max-w-40" onClick={() => onNavigate(dashboardScreenFor(authUser))}><UserRound aria-hidden /><span className="truncate">{accountLabel}</span></Button><IconButton label="Çıkış yap" icon={LogOut} onClick={onLogout} className="hidden 2xl:grid" /></> : <><Button variant="ghost" size="sm" onClick={() => onNavigate("login")}>Giriş yap</Button><Button size="sm" onClick={() => onNavigate("buyer-register")} className="hidden sm:inline-flex">Aramıza katıl</Button></>}
+          {authUser ? <><IconButton label="Bildirimlerim" icon={Bell} badge={notificationUnreadCount} onClick={() => onNavigate("states")} className="hidden sm:grid" /><IconButton label="Mesajlarım" icon={MessageCircle} badge={unreadMessageCount} onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "buyer", "chat")} className="hidden xl:grid" /><Button size="sm" variant="secondary" className="max-w-32 sm:max-w-40" onClick={() => onNavigate(dashboardScreenFor(authUser))}><UserRound aria-hidden /><span className="truncate">{accountLabel}</span></Button><IconButton label="Çıkış yap" icon={LogOut} onClick={onLogout} className="hidden 2xl:grid" /></> : <><Button variant="ghost" size="sm" className="member-link" onClick={() => onNavigate("login")}><UserRound aria-hidden />Giriş yap</Button><Button size="sm" onClick={() => onNavigate("buyer-register")} className="join-link"><span className="hidden sm:inline">Aramıza katıl</span><span className="sm:hidden">Katıl</span></Button></>}
         </div>
       </div>
       <form role="search" onSubmit={handleSearch} className="header-mobile-search site-container"><div className="relative block"><Input type="search" aria-label="Ürün, yöre veya üretici ara" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" className="h-11 bg-white pr-12 text-sm" /><button type="submit" aria-label="Ara" className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg bg-secondary text-primary"><Search className="size-4" aria-hidden /></button></div></form>

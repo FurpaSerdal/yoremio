@@ -259,7 +259,7 @@ export function DiscoveryScreen({
       <main id="main-content" tabIndex={-1} className="site-container discover-content">
         {/* Editorial Discovery Header & Controls */}
         <section className="discover-heading">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="discover-banner flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <p className="eyebrow">
                 <MapPin size={15} aria-hidden /> {uretimSehir.trim() || "Tüm yöreler"}
@@ -388,7 +388,7 @@ export function DiscoveryScreen({
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                           isSelectedCat
-                            ? "bg-white/20 text-white"
+                            ? "bg-white text-primary"
                             : "bg-secondary text-primary",
                         )}
                       >
@@ -402,7 +402,7 @@ export function DiscoveryScreen({
           ) : null}
 
           {/* Quick Attribute Pills */}
-          <div className="scroll-shelf mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="quick-choices scroll-shelf mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {onSadeceYeniHasatChange ? (
               <button
                 type="button"
@@ -706,7 +706,6 @@ export function DiscoveryScreen({
         </div>
       ) : null}
 
-      {/* Centered 2-Column Product Quick-View Modal (Bottom Sheet on Mobile) */}
       <SiteFooter onNavigate={onNavigate} authUser={authUser} />
       <MobileBottomNav
         activeScreen="discover"
@@ -783,11 +782,11 @@ function DiscoveryFilters({
 }) {
   const filterId = useId();
   return (
-    <Card className="space-y-4 rounded-2xl border-border/90 bg-white p-4 shadow-[0_10px_28px_rgba(16,24,40,0.04)]">
+    <Card className="catalog-filters space-y-4 rounded-2xl border-border/90 bg-white p-4 shadow-none">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-brown">
           <SlidersHorizontal className="size-4 text-primary" aria-hidden />
-          Detaylı Filtreler
+          Detaylı filtreler
         </span>
         <button
           type="button"
@@ -798,7 +797,7 @@ function DiscoveryFilters({
         </button>
       </div>
 
-      <Field label="Ürün / Açıklama Ara" htmlFor={filterId + "-filter-q"}>
+      <Field label="Ürün veya açıklama" htmlFor={filterId + "-filter-q"}>
         <Input
           id={filterId + "-filter-q"}
           value={query}
@@ -807,6 +806,7 @@ function DiscoveryFilters({
         />
       </Field>
 
+      <h3 className="filter-group">Konum ve teslimat</h3>
       <LocationFields
         compact
         stacked
@@ -825,7 +825,7 @@ function DiscoveryFilters({
       {onTeslimatSehirChange || onUretimSehirChange ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
           {onTeslimatSehirChange ? (
-            <Field label="Teslimat Hedef Şehri" htmlFor={filterId + "-filter-del-city"}>
+            <Field label="Teslimat şehri" htmlFor={filterId + "-filter-del-city"}>
               <Input
                 id={filterId + "-filter-del-city"}
                 value={teslimatSehir}
@@ -835,7 +835,7 @@ function DiscoveryFilters({
             </Field>
           ) : null}
           {onUretimSehirChange ? (
-            <Field label="Üretim (Yöre) Şehri" htmlFor={filterId + "-filter-orig-city"}>
+            <Field label="Üretim yöresi" htmlFor={filterId + "-filter-orig-city"}>
               <Input
                 id={filterId + "-filter-orig-city"}
                 value={uretimSehir}
@@ -851,9 +851,10 @@ function DiscoveryFilters({
         </div>
       ) : null}
 
+      <h3 className="filter-group">Fiyat aralığı</h3>
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
-          <Field label="En Az (₺)" htmlFor={filterId + "-filter-min"}>
+          <Field label="En az (₺)" htmlFor={filterId + "-filter-min"}>
             <Input
               id={filterId + "-filter-min"}
               type="number"
@@ -863,7 +864,7 @@ function DiscoveryFilters({
               placeholder="0"
             />
           </Field>
-          <Field label="En Çok (₺)" htmlFor={filterId + "-filter-max"}>
+          <Field label="En çok (₺)" htmlFor={filterId + "-filter-max"}>
             <Input
               id={filterId + "-filter-max"}
               type="number"

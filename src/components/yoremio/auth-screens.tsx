@@ -174,10 +174,9 @@ export function LoginScreen({
 
   return (
     <AuthShell
-      title="Yöremio hesabına giriş yap"
+      title="Tekrar hoş geldin"
       backLabel={returnToProduct ? "Ürüne geri dön" : "Ana sayfaya geri dön"}
-      subtitle="Üreticilerden doğrudan teklif almak, taleplerini yönetmek ve canlı sohbete bağlanmak için oturum aç."
-      imageAlt="Yöresel üretici pazarı"
+      subtitle="Favorilerine, tekliflerine ve mesajlarına ulaşmak için giriş yap."
       onBack={onBack}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -371,9 +370,8 @@ export function BuyerRegisterScreen({
 
   return (
     <AuthShell
-      title="Alıcı Hesabı Oluştur"
+      title="Alıcı hesabı oluştur"
       subtitle="Doğal ürünlere talep aç, üreticilerle canlı sohbet et ve favorilerini kaydet."
-      imageAlt="Taze köy ürünleri"
       onBack={onBack}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -566,9 +564,8 @@ export function SellerRegisterScreen({
 
   return (
     <AuthShell
-      title="Üretici / Satıcı Mağazası Aç"
+      title="Üretici mağazanı aç"
       subtitle="Ürünlerini doğrudan sergile, alıcı taleplerine fiyat teklifi ver ve güven puanı kazan."
-      imageAlt="Yöresel üretici mağazası"
       onBack={onBack}
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -792,7 +789,6 @@ export function VerificationScreen({
     <AuthShell
       title="E-posta Doğrulama"
       subtitle="Hesabını aktifleştirmek için e-postana gelen 6 haneli doğrulama kodunu gir veya linke tıkla."
-      imageAlt="Yöremio e-posta doğrulama"
       onBack={onBack}
     >
       <div className="space-y-4">
@@ -970,7 +966,7 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <AuthShell title={step === "done" ? "Yeniden hoş geldin." : "Şifreni yenileyelim."} subtitle={step === "email" ? "Hesabının e-posta adresini yaz, yenileme koduyla kaldığın yerden devam et." : step === "code" ? "Bu adresle kayıtlı bir hesabın varsa kodunu gönderdik. Gelen kutunu ve spam klasörünü kontrol et." : "Yeni şifren hazır. Hesabına yeniden giriş yapabilirsin."} imageAlt="Yerel üretici pazarından taze ürünler" onBack={onBack} backLabel="Giriş ekranına dön">
+    <AuthShell title={step === "done" ? "Yeniden hoş geldin." : "Şifreni yenileyelim."} subtitle={step === "email" ? "Hesabının e-posta adresini yaz, yenileme koduyla kaldığın yerden devam et." : step === "code" ? "Bu adresle kayıtlı bir hesabın varsa kodunu gönderdik. Gelen kutunu ve spam klasörünü kontrol et." : "Yeni şifren hazır. Hesabına yeniden giriş yapabilirsin."} onBack={onBack} backLabel="Giriş ekranına dön">
       {step === "done" ? (
         <div role="status" className="space-y-6"><span className="grid size-16 place-items-center rounded-full bg-secondary text-primary"><Check className="size-7" aria-hidden /></span><p className="text-sm leading-6 text-muted-foreground">Güvenliğin için önceki oturumların kapatıldı.</p><Button className="w-full" size="lg" onClick={onBack}>Giriş ekranına dön</Button></div>
       ) : (
@@ -994,14 +990,12 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
 function AuthShell({
   title,
   subtitle,
-  imageAlt,
   onBack,
   children,
   backLabel = "Geri",
 }: {
   title: string;
   subtitle: string;
-  imageAlt: string;
   onBack: () => void;
   children: ReactNode;
   backLabel?: string;
@@ -1012,38 +1006,20 @@ function AuthShell({
         <div className="mb-5 flex items-center justify-between">
           <Button type="button" variant="ghost" size="sm" onClick={onBack} className="font-bold" aria-label={backLabel}>
             <ArrowLeft className="size-4" aria-hidden />
-            {backLabel}
+            <span className="min-[400px]:hidden">Geri</span>
+            <span className="hidden min-[400px]:inline">{backLabel}</span>
           </Button>
           <BrandLogo compact />
         </div>
 
         <Card className="auth-layout grid overflow-hidden border-border bg-white shadow-none">
-          <div className="auth-story relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
-            <div className="relative z-10 space-y-4">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-[#e5ce87]">İYİ Kİ YOLUN BURAYA DÜŞTÜ.</p>
-              <h2 className="font-serif text-4xl leading-[1.15] font-medium tracking-tight">
-                Bir yöre, bir üretici,<br /><em className="font-normal text-[#e5ce87]">yeni bir hikâye.</em>
-              </h2>
-              <p className="text-sm leading-6 text-emerald-50/90">
-                Sofrana gelecek ürünün hikâyesini bil. Emeğini veren insanı tanı. Yöremio&apos;da güzel bir tanışma, iyi bir başlangıçtır.
-              </p>
+          <div className="auth-story relative hidden lg:flex">
+            <Image src="/pazar-bahce.webp" alt="" fill unoptimized className="object-cover" />
+            <div>
+              <p className="eyebrow">YEREL ÜRETİCİ PAZARI</p>
+              <h2>Üreticisini tanı,<br /><em>yöresini keşfet.</em></h2>
+              <p>Mevsimin ürünlerini bul, fiyatı ve teslimatı doğrudan üreticiyle konuş.</p>
             </div>
-
-            <div className="auth-story-photo"><Image src="/hero-market-1600.jpg" alt={imageAlt} fill sizes="500px" className="object-cover" /></div>
-            <ul className="relative z-10 space-y-3 text-xs font-medium text-emerald-50/90">
-              <li className="flex items-center gap-2">
-                <Check className="size-4 text-emerald-300" aria-hidden />
-                İhtiyacına göre üreticiden teklif al
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="size-4 text-emerald-300" aria-hidden />
-                Üreticiyle doğrudan konuş, detayları birlikte belirle
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="size-4 text-emerald-300" aria-hidden />
-                Güven puanlı ve onaylı yerel satıcı profilleri
-              </li>
-            </ul>
           </div>
 
           <div className="auth-form">

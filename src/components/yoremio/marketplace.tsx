@@ -145,7 +145,7 @@ export function YoremioMarketplace() {
   const [sadeceEldenTeslim, setSadeceEldenTeslim] = useState(false);
   const [sadeceKargolu, setSadeceKargolu] = useState(false);
   const [minRating, setMinRating] = useState<number | null>(null);
-  const [sort, setSort] = useState<SortKey>("newest");
+  const [sort, setSort] = useState<SortKey>("top_rated");
   const [page, setPage] = useState(1);
 
   // Authenticated user role data
@@ -1356,7 +1356,7 @@ export function YoremioMarketplace() {
     setSadeceEldenTeslim(false);
     setSadeceKargolu(false);
     setMinRating(null);
-    setSort("newest");
+    setSort("top_rated");
     setPage(1);
   };
 

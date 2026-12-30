@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo } from "react";
 import { CatalogCard, CatalogSkeleton } from "./catalog-card";
-import { MarketplaceIntro, MarketplaceCategories } from "@/components/yoremio/marketplace-intro";
+import { categoryArt, MarketplaceIntro, MarketplaceCategories } from "@/components/yoremio/marketplace-intro";
 import {
   ArrowRight,
   CalendarClock,
@@ -13,9 +13,9 @@ import {
   MapPin,
   MessageCircle,
   ShieldCheck,
+  Star,
   Snowflake,
   Sparkles,
-  Store,
   Truck,
   Users,
 } from "lucide-react";
@@ -54,29 +54,29 @@ const workflowSteps = [
   {
     step: "01",
     icon: Compass,
-    title: "Yöresel Ürünü Keşfet",
-    description: "Şehir, ilçe, kategori ve doğrulanmış üretici filtreleriyle gerçek ürünleri incele.",
+    title: "Ürününü bul",
+    description: "Yöreye, kategoriye ve teslimat seçeneğine göre ara.",
     tone: "bg-emerald-50 text-primary border-emerald-200/80",
   },
   {
     step: "02",
     icon: ClipboardList,
-    title: "İhtiyacına Göre Talep Aç",
+    title: "Miktarı seç",
     description: "İstediğin miktarı ve sana özel notunu doğrudan üreticiye ilet.",
     tone: "bg-amber-50 text-amber-700 border-amber-200/80",
   },
   {
     step: "03",
     icon: Sparkles,
-    title: "Fiyat Teklifi Al",
-    description: "Üreticiden gelen güncel birim fiyat tekliflerini değerlendir, kabul ya da reddet.",
+    title: "Teklifi incele",
+    description: "Üreticinin önerdiği fiyatı ve miktarı kontrol et.",
     tone: "bg-lime-50 text-lime-700 border-lime-200/80",
   },
   {
     step: "04",
     icon: MessageCircle,
-    title: "Canlı Sohbet ile Anlaş",
-    description: "Anlık sohbet üzerinden detayları netleştir, güven puanlı üreticiyle doğrudan anlaş.",
+    title: "Teslimatı konuş",
+    description: "Mesajlaşarak teslimat gününü ve yöntemini netleştir.",
     tone: "bg-sky-50 text-sky-700 border-sky-200/80",
   },
 ] as const;
@@ -179,26 +179,33 @@ export function HomeScreen({
       />
 
       <main id="main-content" tabIndex={-1}>
-      <MarketplaceIntro query={query} onQueryChange={onQueryChange} onSearch={() => onNavigate("discover")} origins={origins} origin={origin} onOriginChange={onOriginChange} onOpenDemand={onOpenOpenMarketModal} />
-      <MarketplaceCategories categories={categories} selectedId={selectedCategoryId} onSelect={onSelectCategory} />
+      <MarketplaceIntro onCollection={art => {
+        const category = categories.find(item => categoryArt(item).index === art);
+        onClearFilters();
+        onSelectCategory(category?.id ?? null);
+        onNavigate("discover");
+      }} query={query} onQueryChange={onQueryChange} onSearch={() => onNavigate("discover")} origins={origins} origin={origin} onOriginChange={onOriginChange} onOpenDemand={onOpenOpenMarketModal} />
+      <MarketplaceCategories categories={categories} selectedId={selectedCategoryId} onSelect={id => {
+        onSelectCategory(id);
+        document.getElementById("market-categories")?.scrollIntoView({ block: "start" });
+      }} />
 
       {/* Main Content Container */}
       <div className="site-container home-sections">
         {/* Quick Filter Chips & Product Grid */}
         <section>
-          <div className="section-heading">
-            <h2 className="section-title">{origin ? origin + " ürünleri" : "Pazar tezgâhı"}</h2>
-            <Button type="button" variant="outline" onClick={() => onNavigate("discover")}>Tümünü gör <ArrowRight aria-hidden /></Button>
-          </div>
-          <div className="catalog-toolbar">
+          <div className="section-heading market-title">
+            <h2 className="section-title">{origin ? origin + " ürünleri" : selectedCategoryId
+              ? categoryArt(categories.find(c => c.id === selectedCategoryId) ?? null).name
+              : "Pazar tezgâhı"}</h2>
             <div className="filter-tabs scroll-shelf" aria-label="Öne çıkan ürün filtreleri">
-              <button type="button" aria-pressed={!verifiedOnly && sort === "newest"} onClick={() => { onToggleVerifiedOnly(false); onSelectSort("newest"); }}>Yeni gelenler</button>
+              <button type="button" aria-pressed={sort === "top_rated"} onClick={() => onSelectSort("top_rated")}><Star size={14} aria-hidden /> En beğenilenler</button>
+              <button type="button" aria-pressed={sort === "newest"} onClick={() => onSelectSort("newest")}>Yeni gelenler</button>
               <button type="button" aria-pressed={verifiedOnly} onClick={() => onToggleVerifiedOnly(!verifiedOnly)}><ShieldCheck size={14} aria-hidden /> Doğrulanmış üretici</button>
-              <button type="button" aria-pressed={sort === "top_rated"} onClick={() => onSelectSort("top_rated")}>En beğenilenler</button>
             </div>
-            <span className="catalog-count" aria-live="polite">{productsState === "loading" ? "Aranıyor…" : totalProducts + " ürün"}</span>
+            <span className="sr-only" aria-live="polite">{productsState === "loading" ? "Aranıyor…" : totalProducts + " ürün"}</span>
+            <Button type="button" variant="outline" className="all-results" onClick={() => onNavigate("discover")}>Tümünü gör <ArrowRight aria-hidden /></Button>
           </div>
-
           <div className="mt-5" aria-busy={productsState === "loading"}>
             {productsState === "loading" && products.length === 0 ? (
               <CatalogSkeleton />
@@ -245,80 +252,52 @@ export function HomeScreen({
           </div>
         </section>
 
-        {/* Featured Sellers Trust Showcase */}
-        {featuredSellers.length > 0 ? (
-          <section id="featured-sellers-section" className="producers-section">
-            <div className="section-heading"><div><p className="eyebrow">EMEĞİNİ VEREN İNSANLAR</p><h2 className="section-title">İşin kalbindeki üreticiler.</h2></div><p className="section-description max-w-sm">Ürünün geldiği yeri, arkasındaki emeği tanı.</p></div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {featuredSellers.slice(0, 4).map((seller) => (
-                <Card
-                  key={seller.kullaniciId}
-                  className="producer-card hover-lift group overflow-hidden rounded-2xl border-border bg-white shadow-none"
-                >
-                  <div className="relative h-40 bg-[#eef5ea]">
-                    <Image
-                      src={sellerCoverImage(seller)}
-                      alt={seller.magazaAdi}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover transition duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-                    <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                      {seller.dogrulanmisSatici ? (
-                        <Badge variant="green" className="shadow-xs">
-                          <CheckCircle2 className="mr-1 size-3" aria-hidden />
-                          Doğrulanmış
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <div className="absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-primary shadow-xs tabular-nums">
-                      Güven {Math.round(seller.guvenSkoru ?? 0)}
-                    </div>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="truncate text-base font-bold text-brand-brown">
-                      {seller.magazaAdi}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                      <MapPin className="size-3.5 text-primary" aria-hidden />
-                      {[seller.sehir, seller.ilce].filter(Boolean).join(", ") || "Türkiye"}
-                    </p>
-                    <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
-                      <span className="text-xs font-bold text-muted-foreground">
-                        {seller.urunSayisi ?? 0} aktif ürün
-                      </span>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="h-8 rounded-lg px-3 text-xs font-semibold"
-                        onClick={() => onOpenStorefront(seller.kullaniciId)}
-                      >
-                        Vitrini Aç
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
+        <section id="featured-sellers-section" className="producers-section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-line" />ÜRETİCİLERİMİZ</p>
+              <h2 className="section-title">Tezgâhın arkasındakiler</h2>
+            </div>
+            <p className="section-description">Mağazaları gez, ürünleri yetiştirenlerle tanış.</p>
+          </div>
+          {featuredSellers.length ? (
+            <div className="producer-list">
+              {featuredSellers.slice(0, 4).map(seller => (
+                <button type="button" className="producer-card" key={seller.kullaniciId}
+                  onClick={() => onOpenStorefront(seller.kullaniciId)}>
+                  <span className="producer-avatar"><Image className="object-cover" src={sellerCoverImage(seller)} alt="" fill sizes="76px" /></span>
+                  <span className="producer-name">
+                    <strong>{seller.magazaAdi}</strong>
+                    {seller.dogrulanmisSatici && <CheckCircle2 size={16} aria-label="Doğrulanmış üretici" />}
+                  </span>
+                  <span className="producer-place"><MapPin size={14} aria-hidden />
+                    {[seller.sehir, seller.ilce].filter(Boolean).join(", ") || "Türkiye"}
+                  </span>
+                  <span className="producer-stats">
+                    {seller.urunSayisi ?? 0} ürün
+                    {seller.guvenSkoru != null && <span><ShieldCheck size={14} aria-hidden /> Güven puanı {Math.round(seller.guvenSkoru)}</span>}
+                  </span>
+                  <span className="producer-cta">Mağazaya git <ArrowRight size={17} aria-hidden /></span>
+                </button>
               ))}
             </div>
-          </section>
-        ) : null}
+          ) : <p className="section-description" role="status">Öne çıkan üreticileri yakında burada görebilirsin.</p>}
+        </section>
 
         {/* Planned Shipments to City ("PLANLI SEVKİYATLAR") */}
-        {planliGonderimler.length > 0 || cities.length > 0 ? (
+        {planliGonderimler.length > 0 || selectedDeliveryCity ? (
           <section className={planliGonderimler.length === 1 ? "delivery-section is-single" : "delivery-section"}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <span className="eyebrow">
                   <Truck className="size-3.5" aria-hidden />
-                  Şehrime Gelen Ürünler
+                  PLANLI GÖNDERİMLER
                 </span>
                 <h2 className="section-title mt-2">
-                  Yörenden şehrine doğru.
+                  Şehrine gelen ürünler
                 </h2>
                 <p className="text-xs text-muted-foreground sm:text-sm">
-                  Yöreden doğrudan şehrine çıkacak taze sevkiyatları gör; son talep tarihinden önce üreticiye ulaş.
+                  Teslimat günlerine göz at, yola çıkmadan önce üreticiye ulaş.
                 </p>
               </div>
               {onDeliveryCityChange && cities.length > 0 ? (
@@ -417,7 +396,7 @@ export function HomeScreen({
                     onClick={onOpenOpenMarketModal}
                     className="font-bold text-primary underline"
                   >
-                    Benim İçin Bul ile talep açabilirsin.
+                    Üreticiden teklif iste.
                   </button>
                 ) : null}
               </p>
@@ -526,12 +505,12 @@ export function HomeScreen({
         ) : null}
 
         <section className="workflow-section" aria-labelledby="workflow-title">
-          <div className="section-heading"><div><p className="eyebrow">YÖREMİO NASIL ÇALIŞIR?</p><h2 className="section-title" id="workflow-title">İyi bir tanışmayla başlar.</h2></div><p className="section-description max-w-sm">Ürününü seç, ihtiyacını anlat. Gerisini üreticisiyle birlikte konuş.</p></div>
+          <div className="section-heading"><div><p className="eyebrow">YÖREMİO NASIL ÇALIŞIR?</p><h2 className="section-title" id="workflow-title">Üreticiye dört adımda ulaş</h2></div><p className="section-description max-w-sm">Ürününü seç, ihtiyacını anlat. Gerisini üreticisiyle birlikte konuş.</p></div>
           <ol className="workflow-grid">{workflowSteps.map((item) => <li key={item.step}><span className="workflow-number">{item.step}</span><item.icon size={22} strokeWidth={1.5} aria-hidden /><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>
         </section>
         <section className="join-section" aria-label="Yöremio’ya katıl">
-          <div className="join-buyer"><p className="eyebrow">SOFRANA GÜZEL BİR BAŞLANGIÇ</p><h2 className="section-title">Aradığın lezzete,<br />bir tanışma kadar yakınsın.</h2><p>İhtiyacını doğrudan üreticiye anlat. Miktarı, fiyatı ve teslimat detaylarını birlikte belirle.</p><Button type="button" variant="outline" onClick={() => onNavigate(authUser ? "discover" : "buyer-register")}>{authUser ? "Ürünleri keşfet" : "Aramıza katıl"}<ArrowRight aria-hidden /></Button></div>
-          <div className="join-seller"><Store size={30} strokeWidth={1.4} aria-hidden /><p className="eyebrow">BU HİKÂYEDE SENİN DE YERİN VAR</p><h2 className="section-title">Emeğini daha çok<br />insanla buluştur.</h2><p>Ürünlerine bir vitrin aç. Hikâyeni paylaş, yeni alıcılarla doğrudan tanış.</p><Button type="button" onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "seller-register")}>{hasRole(authUser, "SATICI") ? "Mağazana git" : "Üretici olarak katıl"}<ArrowRight aria-hidden /></Button></div>
+          <div className="join-buyer"><p className="eyebrow">ALICILAR İÇİN</p><h2 className="section-title">Sofrana yöresinden<br />bir lezzet seç.</h2><p>Favorilerini kaydet, fiyat değiştiğinde haber al.</p><Button type="button" variant="outline" onClick={() => onNavigate(authUser ? "discover" : "buyer-register")}>{authUser ? "Ürünleri keşfet" : "Aramıza katıl"}<ArrowRight aria-hidden /></Button></div>
+          <div className="join-seller"><p className="eyebrow">ÜRETİCİLER İÇİN</p><h2 className="section-title">Emeğini daha çok<br />insanla buluştur.</h2><p>Mağazanı aç, ürünlerini kendi fiyatınla sun.</p><Button type="button" onClick={() => onNavigate(hasRole(authUser, "SATICI") ? "seller" : "seller-register")}>{hasRole(authUser, "SATICI") ? "Mağazana git" : "Üretici olarak katıl"}<ArrowRight aria-hidden /></Button></div>
         </section>
       </div>
 

@@ -10,7 +10,7 @@ import {
 import { yoremioApi, type ProductDto } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import { useDialog } from "@/lib/use-dialog";
-import { apiErrorInfo, mediaImageSrc, mediaVideoSrc, productImage, productLocation, sellerName } from "./types";
+import { apiErrorInfo, isSample, mediaImageSrc, mediaVideoSrc, productImage, productLocation, sellerName } from "./types";
 import { productLink, type ProductDraft } from "./use-product-link";
 import styles from "./product-dialog.module.css";
 
@@ -151,7 +151,7 @@ function Gallery({ product }: { product: ProductDto }) {
       <div className={styles.frame}>
         {active.video ? <video key={active.src} src={active.src} controls playsInline preload="metadata" />
           : <Image src={active.src} alt={product.adi} fill sizes="(max-width: 740px) 100vw, 465px" loading="eager" />}
-        {product.yeniHasatMi && <span>Yeni hasat</span>}
+        {isSample(product) ? <span>Örnek ilan · Temsili görsel</span> : product.yeniHasatMi && <span>Yeni hasat</span>}
       </div>
       {media.length > 1 && <div className={styles.thumbs}>
         {media.map((item, i) => (
