@@ -1,7 +1,6 @@
 import {
   ApiClientError,
   mediaUrl,
-  type CategoryDto,
   type DemandDto,
   type FeaturedSellerDto,
   type LoginResponse,
@@ -102,26 +101,6 @@ export const sortLabels: Record<string, string> = {
   most_reviewed: "En çok yorum",
   most_favorited: "En çok favori",
 };
-
-export const categoryImages = [
-  "/products/photo-tulum-peyniri.jpg",
-  "/products/photo-yayla-bali.jpg",
-  "/products/photo-koy-yumurtasi.jpg",
-  "/products/photo-tarla-domatesi.jpg",
-  "/products/photo-kocbasi-nohut.jpg",
-  "/products/photo-amasya-elmasi.jpg",
-];
-
-export function getCategoryImage(category: CategoryDto, index = 0) {
-  const lower = category.adi.toLowerCase();
-  if (lower.includes("bal") || lower.includes("kahvalt")) return "/products/photo-yayla-bali.jpg";
-  if (lower.includes("süt") || lower.includes("sut") || lower.includes("peynir")) return "/products/photo-tulum-peyniri.jpg";
-  if (lower.includes("yumurta")) return "/products/photo-koy-yumurtasi.jpg";
-  if (lower.includes("sebze") || lower.includes("domates")) return "/products/photo-tarla-domatesi.jpg";
-  if (lower.includes("bakliyat") || lower.includes("nohut")) return "/products/photo-kocbasi-nohut.jpg";
-  if (lower.includes("meyve") || lower.includes("elma")) return "/products/photo-amasya-elmasi.jpg";
-  return categoryImages[(category.id + index) % categoryImages.length];
-}
 
 export function rolesOf(authUser: AuthState | null) {
   if (!authUser) return [];

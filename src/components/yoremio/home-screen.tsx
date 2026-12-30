@@ -42,6 +42,7 @@ import {
 import type {
   CategoryDto,
   FeaturedSellerDto,
+  OriginDto,
   OrtakAlimDto,
   PlanliGonderimDto,
   ProductDto,
@@ -87,6 +88,11 @@ export function HomeScreen({
   unreadMessageCount,
   categories,
   products,
+  origins,
+  origin,
+  onOriginChange,
+  onClearFilters,
+  totalProducts,
   featuredSellers,
   planliGonderimler = [],
   ortakAlimlar = [],
@@ -119,6 +125,11 @@ export function HomeScreen({
   unreadMessageCount?: number;
   categories: CategoryDto[];
   products: ProductDto[];
+  origins: OriginDto[];
+  origin: string;
+  onOriginChange: (city: string) => void;
+  onClearFilters: () => void;
+  totalProducts: number;
   featuredSellers: FeaturedSellerDto[];
   planliGonderimler?: PlanliGonderimDto[];
   ortakAlimlar?: OrtakAlimDto[];
@@ -168,7 +179,7 @@ export function HomeScreen({
       />
 
       <main id="main-content" tabIndex={-1}>
-      <MarketplaceIntro query={query} onQueryChange={onQueryChange} onSearch={() => onNavigate("discover")} onNavigate={onNavigate} onOpenDemand={onOpenOpenMarketModal} />
+      <MarketplaceIntro query={query} onQueryChange={onQueryChange} onSearch={() => onNavigate("discover")} origins={origins} origin={origin} onOriginChange={onOriginChange} onOpenDemand={onOpenOpenMarketModal} />
       <MarketplaceCategories categories={categories} selectedId={selectedCategoryId} onSelect={onSelectCategory} />
 
       {/* Main Content Container */}
@@ -176,8 +187,8 @@ export function HomeScreen({
         {/* Quick Filter Chips & Product Grid */}
         <section>
           <div className="section-heading">
-            <div><p className="eyebrow">ÜRETİCİDEN SEÇTİKLERİMİZ</p><h2 className="section-title">Yörenin en güzel halleri.</h2><p className="section-description">Mevsiminden, yöresinden, doğrudan üreticisinden.</p></div>
-            <Button type="button" variant="outline" onClick={() => onNavigate("discover")}>Tüm ürünleri keşfet <ArrowRight aria-hidden /></Button>
+            <h2 className="section-title">{origin ? origin + " ürünleri" : "Pazar tezgâhı"}</h2>
+            <Button type="button" variant="outline" onClick={() => onNavigate("discover")}>Tümünü gör <ArrowRight aria-hidden /></Button>
           </div>
           <div className="catalog-toolbar">
             <div className="filter-tabs scroll-shelf" aria-label="Öne çıkan ürün filtreleri">
@@ -185,13 +196,13 @@ export function HomeScreen({
               <button type="button" aria-pressed={verifiedOnly} onClick={() => onToggleVerifiedOnly(!verifiedOnly)}><ShieldCheck size={14} aria-hidden /> Doğrulanmış üretici</button>
               <button type="button" aria-pressed={sort === "top_rated"} onClick={() => onSelectSort("top_rated")}>En beğenilenler</button>
             </div>
-            <span className="catalog-count" aria-live="polite">{visibleProducts.length} ürün keşfini bekliyor</span>
+            <span className="catalog-count" aria-live="polite">{productsState === "loading" ? "Aranıyor…" : totalProducts + " ürün"}</span>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-5" aria-busy={productsState === "loading"}>
             {productsState === "loading" && products.length === 0 ? (
               <CatalogSkeleton />
-            ) : productsState === "error" && products.length === 0 ? (
+            ) : productsState === "error" ? (
               <Card className="p-6 text-center">
                 <p className="font-bold text-brand-brown">Ürünler şu an yüklenemedi.</p>
                 <Button className="mt-3" size="sm" onClick={onRetry}>
@@ -207,11 +218,7 @@ export function HomeScreen({
                 <Button
                   className="mt-4"
                   size="sm"
-                  onClick={() => {
-                    onSelectCategory(null);
-                    onToggleVerifiedOnly(false);
-                    onQueryChange("");
-                  }}
+                  onClick={onClearFilters}
                 >
                   Filtreleri Sıfırla
                 </Button>

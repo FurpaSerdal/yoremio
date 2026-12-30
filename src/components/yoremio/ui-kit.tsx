@@ -114,12 +114,14 @@ export function PublicHeader({
 
   return (
     <header className={cn("public-header", activeScreen === "home" && "is-home")}>
-      <div className="header-announcement"><div className="site-container"><span><Leaf size={12} aria-hidden /> Yöresinden gelen güzellikler, doğrudan üreticisinden.</span><button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button></div></div>
       <div className="header-main site-container">
         <button type="button" onClick={() => onNavigate("home")} aria-label="Yöremio ana sayfa" className="header-brand"><BrandLogo compact /></button>
         <nav className="header-nav" aria-label="Ana menü">
           <button type="button" aria-current={activeScreen === "discover" ? "page" : undefined} onClick={() => onNavigate("discover")}>Ürünleri keşfet</button>
           <button type="button" onClick={() => { onNavigate("home"); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("featured-sellers-section")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }))); }}>Üreticilerimiz</button>
+          {!authUser && (
+            <button type="button" onClick={() => onNavigate("seller-register")}>Üretici olarak katıl ↗</button>
+          )}
         </nav>
         <form role="search" onSubmit={handleSearch} className="header-search"><div><Input type="search" aria-label="Ürün, yöre veya üretici ara" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ürün, yöre veya üretici ara" /><button type="submit" aria-label="Ara"><Search size={16} aria-hidden /></button></div></form>
         <div className="header-actions">

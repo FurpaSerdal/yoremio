@@ -63,11 +63,14 @@ export type BootstrapLocationDto = {
   ilceler: string[];
 };
 
+export type OriginDto = { sehir: string; urunSayisi: number };
+
 export type AppBootstrapDto = {
   environment: string;
   roles: UserRole[];
   categories: CategoryDto[];
   cities?: string[];
+  origins?: OriginDto[];
   locations?: BootstrapLocationDto[];
   productSorts: string[];
   features: AppFeatureFlags;
@@ -1005,7 +1008,7 @@ export const yoremioApi = {
         sort: query.sort ?? "newest",
       })}`,
     ),
-  discoverProducts: (query: ProductQuery = {}) =>
+  discoverProducts: (query: ProductQuery = {}, signal?: AbortSignal) =>
     request<SmartDiscoverResultDto>(
       `/api/Urun/kesfet?${queryString({
         page: query.page ?? 1,
@@ -1028,6 +1031,7 @@ export const yoremioApi = {
         minOrtalamaPuan: query.minOrtalamaPuan,
         sort: query.sort ?? "newest",
       })}`,
+      { signal },
     ),
   bulkUpdateStock: (token: string, kalemler: BulkStockItemValues[]) =>
     request<ProductDto[]>("/api/Urun/toplu-stok", {

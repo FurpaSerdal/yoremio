@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { categoryArt, CategoryIllustration } from "./marketplace-intro";
 import { CatalogCard, CatalogSkeleton } from "./catalog-card";
 import { useId, useState } from "react";
 import {
@@ -59,6 +60,7 @@ import {
   type SortKey,
 } from "@/components/yoremio/types";
 import type {
+  OriginDto,
   BootstrapLocationDto,
   CategoryDto,
   OrtakAlimDto,
@@ -78,6 +80,7 @@ export function DiscoveryScreen({
   unreadMessageCount,
   categories,
   locations = [],
+  origins = [],
   cities = [],
   productsPage,
   productsState,
@@ -146,6 +149,7 @@ export function DiscoveryScreen({
   unreadMessageCount?: number;
   categories: CategoryDto[];
   locations?: BootstrapLocationDto[];
+  origins?: OriginDto[];
   cities?: string[];
   productsPage: Paginated<ProductDto>;
   productsState: LoadState;
@@ -232,7 +236,7 @@ export function DiscoveryScreen({
   ].filter(Boolean).length;
 
   const activeCategoryName =
-    categories.find((c) => c.id === categoryId)?.adi ?? "Tüm Yöresel Ürünler";
+    categoryArt(categories.find((c) => c.id === categoryId) ?? null).name;
 
   const activeChips: { key: string; label: string; onClear: () => void }[] = [
     ...(query.trim()
@@ -319,20 +323,15 @@ export function DiscoveryScreen({
         <section className="discover-heading">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-                  <Sparkles className="size-3" aria-hidden />
-                  Yerel Üretici Pazarı
-                </span>
-                <Badge variant="secondary" className="bg-white/90 font-semibold text-primary shadow-2xs tabular-nums">
-                  {productsPage.totalCount} ürün listeleniyor
-                </Badge>
-              </div>
-              <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-5xl">
-                {activeCategoryName}
+              <p className="eyebrow">
+                <MapPin size={15} aria-hidden /> {uretimSehir.trim() || "Tüm yöreler"}
+              </p>
+              <h1 className="section-title break-words">
+                {query.trim() ? "“" + query.trim() + "”" : activeCategoryName}
               </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Her yörenin kendine has bir lezzeti var. Seninkini bul, üreticisiyle tanış.
+              <p aria-live="polite" className="text-sm text-muted-foreground">
+                {productsState === "loading" ? "Ürünler aranıyor…" : productsState === "error" ?
+                  "Sonuçlar yüklenemedi" : productsPage.totalCount + " ürün bulundu"}
               </p>
             </div>
 
@@ -346,7 +345,7 @@ export function DiscoveryScreen({
                   onClick={onOpenOpenMarketModal}
                 >
                   <Sparkles className="size-3.5" aria-hidden />
-                  Aradığın Yoksa Talep Aç
+                  Teklif iste
                 </Button>
               ) : null}
 
@@ -426,10 +425,11 @@ export function DiscoveryScreen({
                     : "border-border/90 bg-white text-foreground hover:border-primary/45 hover:text-primary",
                 )}
               >
-                <span>Tümü</span>
+                <CategoryIllustration index={0} /><span>Tümü</span>
               </button>
               {categories.map((cat) => {
                 const isSelectedCat = categoryId === cat.id;
+                const art = categoryArt(cat);
                 return (
                   <button
                     key={cat.id}
@@ -443,7 +443,8 @@ export function DiscoveryScreen({
                         : "border-border/90 bg-white text-foreground hover:border-primary/45 hover:text-primary",
                     )}
                   >
-                    <span>{cat.adi}</span>
+                    <CategoryIllustration index={art.index} />
+                    <span>{art.name}</span>
                     {typeof cat.urunSayisi === "number" ? (
                       <span
                         className={cn(
@@ -568,6 +569,7 @@ export function DiscoveryScreen({
         <div className="discovery-layout">
           <aside className="discovery-sidebar hidden lg:block">
             <DiscoveryFilters
+              origins={origins}
               locations={locations}
               cities={cities}
               query={query}
@@ -723,6 +725,7 @@ export function DiscoveryScreen({
             </div>
             <div className="thin-scrollbar overscroll-contain flex-1 overflow-y-auto p-4">
               <DiscoveryFilters
+                origins={origins}
                 locations={locations}
                 cities={cities}
                 query={query}
@@ -875,6 +878,7 @@ export function DiscoveryScreen({
 
 function DiscoveryFilters({
   locations = [],
+  origins = [],
   cities = [],
   query,
   city,
@@ -905,6 +909,7 @@ function DiscoveryFilters({
   onClear,
 }: {
   locations?: BootstrapLocationDto[];
+  origins?: OriginDto[];
   cities?: string[];
   query: string;
   city: string;
@@ -992,9 +997,13 @@ function DiscoveryFilters({
               <Input
                 id={filterId + "-filter-orig-city"}
                 value={uretimSehir}
+                list={filterId + "-origins"}
                 onChange={(e) => onUretimSehirChange(e.target.value)}
-                placeholder="Ör: Kars, Hatay..."
+                placeholder="Yöre seç veya yaz"
               />
+              <datalist id={filterId + "-origins"}>
+                {origins.map(item => <option key={item.sehir} value={item.sehir}>{item.urunSayisi} ürün</option>)}
+              </datalist>
             </Field>
           ) : null}
         </div>

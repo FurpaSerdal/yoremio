@@ -268,22 +268,19 @@ export function YoremioMarketplace() {
 
   // Public bootstrap + categories + featured sellers + planned shipments + ortak alim
   const loadPublicBase = useCallback(async (deliveryCity?: string) => {
-    const [bootRes, catRes, sellerRes, shipRes, oaRes] = await Promise.allSettled([
+    const [bootRes, sellerRes, shipRes, oaRes] = await Promise.allSettled([
       yoremioApi.bootstrap(),
-      yoremioApi.categories(),
       yoremioApi.featuredSellers(8),
       yoremioApi.planliGonderimler({ hedefSehir: deliveryCity || undefined }),
       yoremioApi.ortakAlimlar({ hedefSehir: deliveryCity || undefined }),
     ]);
 
-    if (bootRes.status === "fulfilled") {
-      setBootstrap(bootRes.value);
-      if (bootRes.value.categories?.length) {
-        setCategories(bootRes.value.categories);
-      }
-    }
-    if (catRes.status === "fulfilled") {
-      setCategories(catRes.value);
+    if (bootRes.status === "fulfilled") setBootstrap(bootRes.value);
+    if (bootRes.status === "fulfilled" && bootRes.value.categories?.length) {
+      setCategories(bootRes.value.categories);
+    } else {
+      // Keep category browsing available if the rest of bootstrap fails.
+      await yoremioApi.categories().then(setCategories).catch(() => undefined);
     }
     if (sellerRes.status === "fulfilled") {
       setFeaturedSellers(sellerRes.value);
@@ -297,7 +294,11 @@ export function YoremioMarketplace() {
   }, []);
 
   // Smart location-aware product discovery loader
+  const activeSearch = useRef<AbortController | null>(null);
   const loadProducts = useCallback(async () => {
+    activeSearch.current?.abort();
+    const controller = new AbortController();
+    activeSearch.current = controller;
     setProductsState("loading");
     try {
       const parsedMin = minPrice.trim() ? Number(minPrice) : undefined;
@@ -320,7 +321,8 @@ export function YoremioMarketplace() {
         sadeceKargolu: sadeceKargolu || undefined,
         minOrtalamaPuan: minRating ?? undefined,
         sort,
-      });
+      }, controller.signal);
+      if (controller.signal.aborted) return;
 
       setProductsPage(discover.sonuclar);
       setSmartAlternatives(discover.alternatifler ?? null);
@@ -332,6 +334,7 @@ export function YoremioMarketplace() {
         return discover.sonuclar.items[0] ?? null;
       });
     } catch (error) {
+      if (controller.signal.aborted) return;
       const info = apiErrorInfo(error);
       setProductsState("error");
       showToast(info.message, "error", info.traceId);
@@ -582,7 +585,10 @@ export function YoremioMarketplace() {
     const timer = window.setTimeout(() => {
       void loadProducts();
     }, 150);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      activeSearch.current?.abort();
+    };
   }, [loadProducts]);
 
   // Load conversation messages when chat target or context changes
@@ -1466,6 +1472,11 @@ export function YoremioMarketplace() {
           notificationUnreadCount={unreadCount}
           unreadMessageCount={unreadMessageCount}
           categories={categories}
+          origins={bootstrap?.origins ?? []}
+          origin={uretimSehir}
+          onOriginChange={value => { setUretimSehir(value); setPage(1); }}
+          onClearFilters={handleClearFilters}
+          totalProducts={productsPage.totalCount}
           products={productsPage.items}
           featuredSellers={featuredSellers}
           planliGonderimler={planliGonderimler}
@@ -1509,7 +1520,7 @@ export function YoremioMarketplace() {
           }}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
           onToggleFavorite={handleToggleFavorite}
-          onOpenOpenMarketModal={() => {
+          onOpenOpenMarketModal={!demandFlowEnabled ? undefined : () => {
             if (!authUser) {
               showToast("Açık talep açmak için giriş yapmalısın.", "info");
               setScreen("login");
@@ -1538,6 +1549,7 @@ export function YoremioMarketplace() {
           unreadMessageCount={unreadMessageCount}
           categories={categories}
           locations={bootstrap?.locations}
+          origins={bootstrap?.origins}
           cities={bootstrap?.cities}
           productsPage={productsPage}
           productsState={productsState}
@@ -1631,7 +1643,7 @@ export function YoremioMarketplace() {
           onSelectProduct={setSelectedProduct}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
           onCreateDemand={handleCreateDemand}
-          onOpenOpenMarketModal={() => {
+          onOpenOpenMarketModal={!demandFlowEnabled ? undefined : () => {
             if (!authUser) {
               showToast("Açık talep açmak için giriş yapmalısın.", "info");
               setScreen("login");

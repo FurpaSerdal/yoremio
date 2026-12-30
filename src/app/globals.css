@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./redesign.css";
+@import "./harvest.css";
 
 :root {
   --background: #faf9f5;
