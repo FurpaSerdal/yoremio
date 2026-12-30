@@ -175,6 +175,7 @@ export function LoginScreen({
   return (
     <AuthShell
       title="Yöremio hesabına giriş yap"
+      backLabel={returnToProduct ? "Ürüne geri dön" : "Ana sayfaya geri dön"}
       subtitle="Üreticilerden doğrudan teklif almak, taleplerini yönetmek ve canlı sohbete bağlanmak için oturum aç."
       imageAlt="Yöresel üretici pazarı"
       onBack={onBack}
@@ -996,7 +997,7 @@ function AuthShell({
   imageAlt,
   onBack,
   children,
-  backLabel = "Ana sayfaya dön",
+  backLabel = "Geri",
 }: {
   title: string;
   subtitle: string;
@@ -1011,7 +1012,7 @@ function AuthShell({
         <div className="mb-5 flex items-center justify-between">
           <Button type="button" variant="ghost" size="sm" onClick={onBack} className="font-bold" aria-label={backLabel}>
             <ArrowLeft className="size-4" aria-hidden />
-            <span className="sm:hidden">Geri</span><span className="hidden sm:inline">{backLabel}</span>
+            {backLabel}
           </Button>
           <BrandLogo compact />
         </div>
