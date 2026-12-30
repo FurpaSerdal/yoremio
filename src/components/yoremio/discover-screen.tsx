@@ -1,33 +1,19 @@
 "use client";
 
-import Image from "next/image";
 import { categoryArt, CategoryIllustration } from "./marketplace-intro";
 import { CatalogCard, CatalogSkeleton } from "./catalog-card";
 import { useId, useState } from "react";
 import {
-  Bell,
-  BellRing,
-  ChevronLeft,
-  ChevronRight,
-  Film,
-  Heart,
   LayoutGrid,
   Leaf,
   List,
   MapPin,
-  MessageCircle,
-  Minus,
-  Plus,
   Search,
-  Send,
   ShieldCheck,
   SlidersHorizontal,
   Snowflake,
   Sparkles,
-  Store,
   Truck,
-  UserCheck,
-  UserPlus,
   X,
 } from "lucide-react";
 
@@ -43,13 +29,9 @@ import {
   PaginationBar,
   PublicHeader,
   SiteFooter,
-  Stars,
 } from "@/components/yoremio/ui-kit";
 import {
-  mediaImageSrc,
-  mediaVideoSrc,
   ortakAlimStatusMeta,
-  productImage,
   productLocation,
   sellerName,
   sortLabels,
@@ -74,7 +56,6 @@ import { cn, formatPrice, formatShortDate } from "@/lib/utils";
 
 export function DiscoveryScreen({
   authUser,
-  initialDetailOpen = false,
   sellerProfile,
   notificationUnreadCount,
   unreadMessageCount,
@@ -84,7 +65,6 @@ export function DiscoveryScreen({
   cities = [],
   productsPage,
   productsState,
-  selectedProduct,
   favoriteIds,
   query,
   categoryId,
@@ -103,13 +83,7 @@ export function DiscoveryScreen({
   sort,
   sortOptions,
   smartAlternatives = null,
-  priceAlarmProductIds,
-  stockAlarmProductIds,
-  followedSellerIds,
-  actionStatus,
-  demandFlowEnabled = true,
   favoritesEnabled = true,
-  chatEnabled = true,
   onQueryChange,
   onCategoryChange,
   onCityChange,
@@ -128,22 +102,15 @@ export function DiscoveryScreen({
   onPageChange,
   onSelectProduct,
   onOpenStorefront,
-  onCreateDemand,
   onOpenOpenMarketModal,
-  onSavePriceAlert,
-  onToggleStockAlarm,
-  onToggleFollowSeller,
   onJoinOrtakAlim,
   onToggleFavorite,
-  onStartChat,
-  onGoReviews,
   onClearFilters,
   onRetry,
   onNavigate,
   onLogout,
 }: {
   authUser: AuthState | null;
-  initialDetailOpen?: boolean;
   sellerProfile?: SellerProfileDto | null;
   notificationUnreadCount: number;
   unreadMessageCount?: number;
@@ -153,7 +120,6 @@ export function DiscoveryScreen({
   cities?: string[];
   productsPage: Paginated<ProductDto>;
   productsState: LoadState;
-  selectedProduct: ProductDto | null;
   favoriteIds: Set<number>;
   query: string;
   categoryId: number | null;
@@ -172,13 +138,7 @@ export function DiscoveryScreen({
   sort: SortKey;
   sortOptions: string[];
   smartAlternatives?: SmartAlternativesDto | null;
-  priceAlarmProductIds?: Set<number>;
-  stockAlarmProductIds?: Set<number>;
-  followedSellerIds?: Set<string>;
-  actionStatus: string | null;
-  demandFlowEnabled?: boolean;
   favoritesEnabled?: boolean;
-  chatEnabled?: boolean;
   onQueryChange: (value: string) => void;
   onCategoryChange: (value: number | null) => void;
   onCityChange: (value: string) => void;
@@ -197,15 +157,9 @@ export function DiscoveryScreen({
   onPageChange: (page: number) => void;
   onSelectProduct: (product: ProductDto) => void;
   onOpenStorefront: (saticiId: string) => void;
-  onCreateDemand: (product: ProductDto, miktar: number, note?: string) => Promise<void> | void;
   onOpenOpenMarketModal?: () => void;
-  onSavePriceAlert?: (product: ProductDto, hedefFiyat: number) => Promise<void> | void;
-  onToggleStockAlarm?: (product: ProductDto) => Promise<void> | void;
-  onToggleFollowSeller?: (saticiId: string) => Promise<void> | void;
   onJoinOrtakAlim?: (campaign: OrtakAlimDto) => void;
   onToggleFavorite: (productId: number) => void;
-  onStartChat: (product: ProductDto) => void;
-  onGoReviews: (product: ProductDto) => void;
   onClearFilters: () => void;
   onRetry: () => void;
   onNavigate: (screen: Screen) => void;
@@ -213,10 +167,8 @@ export function DiscoveryScreen({
 }) {
   const [viewMode, setViewMode] = useState<ProductListMode>("grid");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(initialDetailOpen);
 
   const filtersDialogRef = useDialog(mobileFiltersOpen, () => setMobileFiltersOpen(false));
-  const detailDialogRef = useDialog(detailOpen, () => setDetailOpen(false));
 
   const activeFilterCount = [
     Boolean(query.trim()),
@@ -288,20 +240,6 @@ export function DiscoveryScreen({
       ? [{ key: "cargo", label: "Kargo Gönderim", onClear: () => onSadeceKargoluChange(false) }]
       : []),
   ];
-
-  const handleSelectProduct = (product: ProductDto) => {
-    onSelectProduct(product);
-    setDetailOpen(true);
-  };
-
-  const currentIdx = selectedProduct
-    ? productsPage.items.findIndex((item) => item.id === selectedProduct.id)
-    : -1;
-  const prevProduct = currentIdx > 0 ? productsPage.items[currentIdx - 1] : null;
-  const nextProduct =
-    currentIdx >= 0 && currentIdx < productsPage.items.length - 1
-      ? productsPage.items[currentIdx + 1]
-      : null;
 
   return (
     <div className="min-h-screen bg-background pb-20 lg:pb-0">
@@ -636,7 +574,7 @@ export function DiscoveryScreen({
                 {smartAlternatives ? (
                   <SmartAlternativesSection
                     alternatives={smartAlternatives}
-                    onSelectProduct={handleSelectProduct}
+                    onSelectProduct={onSelectProduct}
                     onOpenStorefront={onOpenStorefront}
                     onOpenOpenMarketModal={onOpenOpenMarketModal}
                     onJoinOrtakAlim={onJoinOrtakAlim}
@@ -653,17 +591,15 @@ export function DiscoveryScreen({
                   )}
                 >
                   {productsPage.items.map((product) => {
-                    const selected = selectedProduct?.id === product.id;
                     const fav = favoriteIds.has(product.id);
                     return (
                       <CatalogCard
                         key={product.id}
                         product={product}
-                        selected={selected && detailOpen}
                         horizontal={viewMode === "list"}
                         favorite={fav}
                         favoritesEnabled={favoritesEnabled}
-                        onOpen={() => handleSelectProduct(product)}
+                        onOpen={() => onSelectProduct(product)}
                         onFavorite={() => onToggleFavorite(product.id)}
                         onOpenStorefront={product.saticiId ? () => onOpenStorefront(product.saticiId!) : undefined}
                       />
@@ -684,7 +620,7 @@ export function DiscoveryScreen({
                   <div className="mt-6">
                     <SmartAlternativesSection
                       alternatives={smartAlternatives}
-                      onSelectProduct={handleSelectProduct}
+                      onSelectProduct={onSelectProduct}
                       onOpenStorefront={onOpenStorefront}
                       onOpenOpenMarketModal={onOpenOpenMarketModal}
                       onJoinOrtakAlim={onJoinOrtakAlim}
@@ -771,100 +707,6 @@ export function DiscoveryScreen({
       ) : null}
 
       {/* Centered 2-Column Product Quick-View Modal (Bottom Sheet on Mobile) */}
-      {detailOpen && selectedProduct ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs md:items-center md:p-6"
-          ref={detailDialogRef}
-          tabIndex={-1}
-          aria-label={selectedProduct.adi + " ürün ayrıntıları"}
-          role="dialog"
-          aria-modal="true"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setDetailOpen(false);
-          }}
-        >
-          <div className="product-detail-dialog animate-soft-reveal flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#f6f8f5] shadow-2xl md:max-h-[88vh] md:max-w-4xl md:rounded-3xl">
-            <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border/90 md:hidden" aria-hidden />
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-white px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8 rounded-lg"
-                  disabled={!prevProduct}
-                  onClick={() => {
-                    if (prevProduct) onSelectProduct(prevProduct);
-                  }}
-                  aria-label="Önceki ürün"
-                  title="Önceki ürün"
-                >
-                  <ChevronLeft className="size-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8 rounded-lg"
-                  disabled={!nextProduct}
-                  onClick={() => {
-                    if (nextProduct) onSelectProduct(nextProduct);
-                  }}
-                  aria-label="Sonraki ürün"
-                  title="Sonraki ürün"
-                >
-                  <ChevronRight className="size-4" />
-                </Button>
-                <span className="ml-1.5 text-[11px] font-semibold text-muted-foreground">
-                  Ürün ayrıntıları
-                </span>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setDetailOpen(false)}
-                aria-label="Detayı kapat"
-              >
-                <X className="size-5" />
-              </Button>
-            </div>
-            <div className="thin-scrollbar overscroll-contain flex-1 overflow-y-auto p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-5">
-              <ProductDetailPanel
-                product={selectedProduct}
-                favorite={favoriteIds.has(selectedProduct.id)}
-                hasPriceAlarm={priceAlarmProductIds?.has(selectedProduct.id) ?? false}
-                hasStockAlarm={stockAlarmProductIds?.has(selectedProduct.id) ?? false}
-                isFollowingSeller={
-                  Boolean(selectedProduct.saticiId && followedSellerIds?.has(selectedProduct.saticiId))
-                }
-                actionStatus={actionStatus}
-                demandFlowEnabled={demandFlowEnabled}
-                favoritesEnabled={favoritesEnabled}
-                chatEnabled={chatEnabled}
-                onOpenStorefront={(sellerId) => {
-                  setDetailOpen(false);
-                  onOpenStorefront(sellerId);
-                }}
-                onCreateDemand={onCreateDemand}
-                onToggleFavorite={() => onToggleFavorite(selectedProduct.id)}
-                onSavePriceAlert={onSavePriceAlert}
-                onToggleStockAlarm={onToggleStockAlarm}
-                onToggleFollowSeller={onToggleFollowSeller}
-                onStartChat={() => {
-                  setDetailOpen(false);
-                  onStartChat(selectedProduct);
-                }}
-                onGoReviews={() => {
-                  setDetailOpen(false);
-                  onGoReviews(selectedProduct);
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       <SiteFooter onNavigate={onNavigate} authUser={authUser} />
       <MobileBottomNav
         activeScreen="discover"
@@ -1145,447 +987,6 @@ function DiscoveryFilters({
             />
             <span>Sadece kargo ile gönderim</span>
           </label>
-        ) : null}
-      </div>
-    </Card>
-  );
-}
-
-export function ProductDetailPanel({
-  product,
-  favorite,
-  hasPriceAlarm = false,
-  hasStockAlarm = false,
-  isFollowingSeller = false,
-  actionStatus,
-  demandFlowEnabled = true,
-  favoritesEnabled = true,
-  chatEnabled = true,
-  onOpenStorefront,
-  onCreateDemand,
-  onToggleFavorite,
-  onSavePriceAlert,
-  onToggleStockAlarm,
-  onToggleFollowSeller,
-  onStartChat,
-  onGoReviews,
-}: {
-  product: ProductDto;
-  favorite: boolean;
-  hasPriceAlarm?: boolean;
-  hasStockAlarm?: boolean;
-  isFollowingSeller?: boolean;
-  actionStatus: string | null;
-  demandFlowEnabled?: boolean;
-  favoritesEnabled?: boolean;
-  chatEnabled?: boolean;
-  onOpenStorefront: (saticiId: string) => void;
-  onCreateDemand: (product: ProductDto, miktar: number, note?: string) => Promise<void> | void;
-  onToggleFavorite: () => void;
-  onSavePriceAlert?: (product: ProductDto, hedefFiyat: number) => Promise<void> | void;
-  onToggleStockAlarm?: (product: ProductDto) => Promise<void> | void;
-  onToggleFollowSeller?: (saticiId: string) => Promise<void> | void;
-  onStartChat: () => void;
-  onGoReviews: () => void;
-}) {
-  const images = product.resimler ?? [];
-  const videos = product.videolar ?? [];
-
-  type MediaChoice =
-    | { kind: "image"; id: number; src: string }
-    | { kind: "video"; id: number; src: string };
-
-  const mediaItems: MediaChoice[] = [
-    ...images.map((img) => ({
-      kind: "image" as const,
-      id: img.id,
-      src: mediaImageSrc(img.url),
-    })),
-    ...videos
-      .filter((vid) => Boolean(mediaVideoSrc(vid.url)))
-      .map((vid) => ({
-        kind: "video" as const,
-        id: vid.id,
-        src: mediaVideoSrc(vid.url),
-      })),
-  ];
-
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const [amount, setAmount] = useState(1);
-  const [note, setNote] = useState("");
-  const [priceAlarmOpen, setPriceAlarmOpen] = useState(false);
-  const [priceAlarmTarget, setPriceAlarmTarget] = useState(() =>
-    String(Math.max(1, Math.round(product.fiyat * 0.9))),
-  );
-  const [trackedProductId, setTrackedProductId] = useState(product.id);
-
-  if (trackedProductId !== product.id) {
-    setTrackedProductId(product.id);
-    setSelectedIdx(0);
-    setAmount(1);
-    setNote("");
-    setPriceAlarmOpen(false);
-    setPriceAlarmTarget(String(Math.max(1, Math.round(product.fiyat * 0.9))));
-  }
-
-  const activeMedia = mediaItems[selectedIdx] ?? {
-    kind: "image" as const,
-    id: 0,
-    src: productImage(product),
-  };
-
-  const outOfStock = (product.stokMiktari ?? 0) <= 0;
-  const maxSelectable = Math.max(1, product.stokMiktari ?? 99);
-  const estimatedTotal = product.fiyat * amount;
-
-  return (
-    <Card
-      id="product-detail-panel"
-      className="overflow-hidden rounded-2xl border-border bg-white shadow-sm md:grid md:grid-cols-[1.02fr_1fr]"
-    >
-      {/* Left Column: Media Gallery + Producer + Reviews */}
-      <div className="flex flex-col border-b border-border bg-[#fcfdfb] md:border-b-0 md:border-r">
-        {/* Main Media Stage */}
-        <div className="relative aspect-[4/3] bg-[#eff4ec]">
-          {activeMedia.kind === "video" ? (
-            <video
-              key={activeMedia.src}
-              src={activeMedia.src}
-              controls
-              playsInline
-              preload="metadata"
-              className="size-full bg-black object-contain"
-            />
-          ) : (
-            <Image
-              src={activeMedia.src}
-              alt={product.adi}
-              fill
-              sizes="(max-width: 768px) 100vw, 440px"
-              className="object-cover"
-            />
-          )}
-
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-            <Badge variant="green">{product.kategoriAdi}</Badge>
-            {outOfStock ? <Badge variant="outline">Stok Tükendi</Badge> : null}
-          </div>
-
-          {favoritesEnabled ? (
-            <button
-              type="button"
-              onClick={onToggleFavorite}
-              aria-label={favorite ? "Favoriden çıkar" : "Favorilere ekle"}
-              className={cn(
-                "absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white/95 shadow-sm transition-[transform,color] duration-150 hover:scale-105 active:scale-90",
-                favorite ? "text-red-500" : "text-muted-foreground hover:text-red-500",
-              )}
-            >
-              <Heart className={cn("size-4", favorite && "fill-current")} aria-hidden />
-            </button>
-          ) : null}
-        </div>
-
-        {/* Media Thumbnails (Images + Videos) */}
-        {mediaItems.length > 1 ? (
-          <div className="scroll-shelf flex gap-2 overflow-x-auto border-b border-border bg-[#f9fbf8] px-3 py-2.5">
-            {mediaItems.map((item, idx) => (
-              <button
-                key={`${item.kind}-${item.id}`}
-                type="button"
-                onClick={() => setSelectedIdx(idx)}
-                aria-label={(item.kind === "video" ? "Video " : "Fotoğraf ") + (idx + 1)}
-                aria-pressed={selectedIdx === idx}
-                className={cn(
-                  "relative size-12 shrink-0 snap-start overflow-hidden rounded-lg border-2 transition-[transform,border-color,opacity,box-shadow] duration-150 active:scale-95",
-                  selectedIdx === idx
-                    ? "border-primary ring-2 ring-primary/20"
-                    : "border-transparent opacity-80 hover:opacity-100",
-                )}
-              >
-                {item.kind === "video" ? (
-                  <div className="grid size-full place-items-center bg-slate-900 text-white">
-                    <Film className="size-5" aria-hidden />
-                  </div>
-                ) : (
-                  <Image src={item.src} alt="" fill sizes="48px" className="object-cover" />
-                )}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="mt-auto space-y-3 p-4">
-          {/* Producer Card */}
-          <div className="product-producer-row flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-white p-3 shadow-none">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Store className="size-4 shrink-0 text-primary" aria-hidden />
-                <span className="truncate text-sm font-bold text-brand-brown">
-                  {sellerName(product)}
-                </span>
-                {product.saticiDogrulanmis ? (
-                  <ShieldCheck className="size-4 shrink-0 text-primary" aria-label="Doğrulanmış satıcı" />
-                ) : null}
-              </div>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {productLocation(product)}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {product.saticiId && onToggleFollowSeller ? (
-                <Button
-                  type="button"
-                  variant={isFollowingSeller ? "secondary" : "outline"}
-                  size="sm"
-                  className="rounded-xl bg-white text-xs font-bold"
-                  onClick={() => onToggleFollowSeller(product.saticiId!)}
-                  aria-label={isFollowingSeller ? "Takibi Bırak" : "Üreticiyi Takip Et"}
-                >
-                  {isFollowingSeller ? (
-                    <>
-                      <UserCheck className="size-3.5 text-primary" aria-hidden />
-                      Takip
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="size-3.5" aria-hidden />
-                      Takip Et
-                    </>
-                  )}
-                </Button>
-              ) : null}
-              {product.saticiId ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl bg-white text-xs font-bold"
-                  onClick={() => onOpenStorefront(product.saticiId!)}
-                >
-                  Mağaza
-                </Button>
-              ) : null}
-            </div>
-          </div>
-
-          {/* Rating & Comments Trigger */}
-          <button
-            type="button"
-            onClick={onGoReviews}
-            className="flex w-full items-center justify-between rounded-xl border border-border bg-white px-3.5 py-2.5 text-left transition hover:bg-secondary/60"
-          >
-            <div className="flex items-center gap-2">
-              <Stars value={product.ortalamaPuan ?? 0} />
-              <span className="text-sm font-bold tabular-nums">
-                {(product.ortalamaPuan ?? 0).toFixed(1)}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                ({product.toplamYorum ?? 0} yorum)
-              </span>
-            </div>
-            <span className="text-xs font-semibold text-primary">Yorumları Gör</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Right Column: Price, Details, Demand CTA & Alarms */}
-      <div className="flex flex-col space-y-4 p-4 sm:p-5">
-        <div className="rounded-2xl border border-emerald-100/90 bg-[#f6fbf6] p-3.5">
-          <h2 className="font-serif text-xl font-bold leading-snug text-[#14271c]">
-            {product.adi}
-          </h2>
-          <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold text-primary tabular-nums">
-                {formatPrice(product.fiyat)}
-              </span>
-              {product.birimMiktar ? (
-                <span className="text-xs font-bold text-muted-foreground">
-                  / {product.birimMiktar}
-                </span>
-              ) : null}
-            </div>
-            <span
-              className={cn(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                outOfStock
-                  ? "bg-muted text-muted-foreground"
-                  : (product.stokMiktari ?? 0) <= 5
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-emerald-100 text-primary",
-              )}
-            >
-              {outOfStock ? "Stok Tükendi" : `Stokta: ${product.stokMiktari ?? 0} adet`}
-            </span>
-          </div>
-
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {product.yeniHasatMi ? <Badge variant="green">Yeni Hasat</Badge> : null}
-            {product.eldenTeslimVarMi ? <Badge variant="outline">Elden Teslim</Badge> : null}
-            {product.kargoVarMi ? <Badge variant="secondary">Kargo Gönderim</Badge> : null}
-            {product.teslimatSecenekleri ? (
-              <Badge variant="outline">{product.teslimatSecenekleri}</Badge>
-            ) : null}
-          </div>
-          {product.gonderimSehirleri ? (
-            <p className="mt-2 text-[11px] font-semibold text-muted-foreground">
-              <Truck className="mr-1 inline size-3.5 text-primary" aria-hidden />
-              Gönderim: {product.gonderimSehirleri}
-            </p>
-          ) : null}
-        </div>
-
-        {product.aciklama ? (
-          <p className="text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-            {product.aciklama}
-          </p>
-        ) : null}
-
-        {/* Demand Creation Box */}
-        {demandFlowEnabled ? (
-          <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Doğrudan Talep Oluştur
-              </span>
-              <span className="text-xs font-bold text-brand-brown tabular-nums">
-                Tahmini: {formatPrice(estimatedTotal)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-bold text-foreground">Miktar</span>
-              <div className="inline-flex items-center rounded-xl border border-border bg-white shadow-2xs">
-                <button
-                  type="button"
-                  aria-label="Miktarı azalt"
-                  disabled={amount <= 1}
-                  onClick={() => setAmount((prev) => Math.max(1, prev - 1))}
-                  className="grid size-9 place-items-center text-muted-foreground transition-[transform,color] duration-150 hover:text-foreground active:scale-90 disabled:opacity-40"
-                >
-                  <Minus className="size-4" />
-                </button>
-                <span className="min-w-10 text-center text-sm font-bold tabular-nums">
-                  {amount}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Miktarı artır"
-                  disabled={amount >= maxSelectable}
-                  onClick={() => setAmount((prev) => Math.min(maxSelectable, prev + 1))}
-                  className="grid size-9 place-items-center text-muted-foreground transition-[transform,color] duration-150 hover:text-foreground active:scale-90 disabled:opacity-40"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </div>
-            </div>
-
-            <Input
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              placeholder="Üreticiye notun (ör. paketleme / teslim zamanı)..."
-              className="bg-white text-xs"
-            />
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button
-                type="button"
-                className="flex-1 rounded-xl font-semibold"
-                disabled={outOfStock || actionStatus === `demand-${product.id}`}
-                onClick={() => onCreateDemand(product, amount, note.trim() || undefined)}
-              >
-                <Send className="size-4" aria-hidden />
-                {actionStatus === `demand-${product.id}`
-                  ? "Gönderiliyor..."
-                  : outOfStock
-                    ? "Stok Yok"
-                    : "Talep Oluştur"}
-              </Button>
-              {chatEnabled ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-xl bg-white font-bold"
-                  onClick={onStartChat}
-                >
-                  <MessageCircle className="size-4 text-primary" aria-hidden />
-                  Sor
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        ) : chatEnabled ? (
-          <Button type="button" className="w-full rounded-xl" onClick={onStartChat}>
-            <MessageCircle className="size-4" aria-hidden />
-            Üreticiyle Mesajlaş
-          </Button>
-        ) : null}
-
-        {onSavePriceAlert || onToggleStockAlarm ? (
-          <div className="space-y-2 rounded-xl border border-border/80 bg-[#f9fbf8] p-3">
-            <div className="flex flex-wrap gap-2">
-              {onSavePriceAlert ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={hasPriceAlarm ? "secondary" : "outline"}
-                  className="flex-1 rounded-xl text-xs font-bold"
-                  onClick={() => setPriceAlarmOpen((v) => !v)}
-                >
-                  {hasPriceAlarm ? (
-                    <BellRing className="size-3.5 text-primary" aria-hidden />
-                  ) : (
-                    <Bell className="size-3.5" aria-hidden />
-                  )}
-                  {hasPriceAlarm ? "Fiyat Alarmı Aktif" : "Fiyat Düşerse Haber Ver"}
-                </Button>
-              ) : null}
-              {onToggleStockAlarm ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={hasStockAlarm ? "secondary" : "outline"}
-                  className="flex-1 rounded-xl text-xs font-bold"
-                  onClick={() => onToggleStockAlarm(product)}
-                >
-                  {hasStockAlarm ? (
-                    <BellRing className="size-3.5 text-primary" aria-hidden />
-                  ) : (
-                    <Bell className="size-3.5" aria-hidden />
-                  )}
-                  {hasStockAlarm ? "Stok Alarmı Açık" : "Stok Gelince Bildir"}
-                </Button>
-              ) : null}
-            </div>
-
-            {priceAlarmOpen && onSavePriceAlert ? (
-              <div className="flex items-center gap-2 pt-1">
-                <Input
-                  type="number"
-                  min={1}
-                  value={priceAlarmTarget}
-                  onChange={(e) => setPriceAlarmTarget(e.target.value)}
-                  className="h-8 bg-white text-xs"
-                  placeholder="Hedef fiyat (₺)"
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  className="h-8 rounded-lg px-3 text-xs font-semibold"
-                  onClick={() => {
-                    const num = Number(priceAlarmTarget);
-                    if (Number.isFinite(num) && num > 0) {
-                      onSavePriceAlert(product, num);
-                      setPriceAlarmOpen(false);
-                    }
-                  }}
-                >
-                  Kaydet
-                </Button>
-              </div>
-            ) : null}
-          </div>
         ) : null}
       </div>
     </Card>

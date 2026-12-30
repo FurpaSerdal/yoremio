@@ -95,13 +95,39 @@ function firstFieldError(
   return undefined;
 }
 
+function passwordChecks(password: string) {
+  return [
+    { label: "8 karakter", ok: password.length >= 8 },
+    { label: "Büyük harf", ok: /[A-Z]/.test(password) },
+    { label: "Küçük harf", ok: /[a-z]/.test(password) },
+    { label: "Rakam", ok: /[0-9]/.test(password) },
+    { label: "Sembol", ok: /[^a-zA-Z0-9]/.test(password) },
+  ];
+}
+
+function PasswordChecklist({ value }: { value: string }) {
+  return (
+    <ul id="password-rules" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs" aria-label="Şifre koşulları">
+      {passwordChecks(value).map(({ label, ok }) => (
+        <li key={label} className={cn("inline-flex items-center gap-1", ok ? "font-semibold text-primary" : "text-muted-foreground")}>
+          {ok ? <Check size={14} aria-label="Tamam" /> : <span aria-hidden>○</span>} {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function LoginScreen({
+  initialEmail = "",
+  returnToProduct = false,
   onBack,
   onNavigate,
   onAuthComplete,
   onNeedsVerification,
   showToast,
 }: {
+  initialEmail?: string;
+  returnToProduct?: boolean;
   onBack: () => void;
   onNavigate: (screen: Screen) => void;
   onAuthComplete: (
@@ -112,7 +138,7 @@ export function LoginScreen({
   onNeedsVerification: (email: string) => void;
   showToast: (message: string, kind: ToastKind, traceId?: string | null) => void;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -131,7 +157,7 @@ export function LoginScreen({
       const info = apiErrorInfo(err);
       setError(info.message);
       setTraceId(info.traceId ?? null);
-      if (info.status === 403 && targetEmail.trim()) {
+      if (info.fieldErrors?.verification && targetEmail.trim()) {
         onNeedsVerification(targetEmail.trim());
       } else {
         showToast(info.message, "error", info.traceId);
@@ -156,6 +182,7 @@ export function LoginScreen({
       <form onSubmit={handleSubmit} className="space-y-4">
         <AuthErrorBanner error={error} traceId={traceId} />
 
+        {returnToProduct && <p className="rounded-xl bg-secondary p-3 text-sm text-primary">Girişten sonra ürüne döneceksin. Onayın olmadan talep gönderilmez.</p>}
         <Field label="E-posta Adresi" htmlFor="login-email">
           <InputIcon icon={Mail}>
             <Input
@@ -328,7 +355,7 @@ export function BuyerRegisterScreen({
         ilce: district.trim() || undefined,
         adres: adres.trim() || undefined,
       });
-      showToast("Kayıt başarılı! E-posta doğrulama adımına yönlendirildin.", "success");
+      showToast("Hesabın hazır. Şifrenle giriş yapabilirsin.", "success");
       onRegistered(email.trim());
     } catch (err) {
       const info = apiErrorInfo(err);
@@ -377,6 +404,9 @@ export function BuyerRegisterScreen({
           <InputIcon icon={UserRound}>
             <Input
               id="buyer-username"
+              autoComplete="username"
+              pattern={"[a-zA-Z0-9._+\\-]{3,50}"}
+              title="En az üç karakter kullan. İngilizce harfler, rakamlar, nokta, alt çizgi ve tire kullanabilirsin."
               minLength={3}
               value={userName}
               onChange={(event) => setUserName(limitText(event.target.value, 50))}
@@ -397,8 +427,11 @@ export function BuyerRegisterScreen({
             minLength={8}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="En az 8 karakter, büyük/küçük harf, rakam ve sembol"
+            autoComplete="new-password"
+            aria-describedby="password-rules"
+            placeholder="Şifreni oluştur"
           />
+          <PasswordChecklist value={password} />
         </Field>
 
         <div className="rounded-xl border border-border bg-[#f8fbf7] p-3">
@@ -442,7 +475,7 @@ export function BuyerRegisterScreen({
           ) : null}
         </div>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading}>
+        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading || !passwordChecks(password).every(rule => rule.ok)}>
           {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {loading ? "Hesap oluşturuluyor..." : "Alıcı Kaydını Tamamla"}
         </Button>
@@ -480,7 +513,7 @@ export function SellerRegisterScreen({
   cities?: string[];
   onBack: () => void;
   onNavigate: (screen: Screen) => void;
-  onRegistered: (email: string) => void;
+  onRegistered: (email: string, sent: boolean) => void;
   showToast: (message: string, kind: ToastKind, traceId?: string | null) => void;
 }) {
   const [email, setEmail] = useState("");
@@ -509,7 +542,7 @@ export function SellerRegisterScreen({
 
     setLoading(true);
     try {
-      await yoremioApi.registerSeller({
+      const result = await yoremioApi.registerSeller({
         email: email.trim(),
         password,
         phoneNumber: phoneNumber.trim(),
@@ -518,8 +551,7 @@ export function SellerRegisterScreen({
         sehir: city.trim() || undefined,
         ilce: district.trim() || undefined,
       });
-      showToast("Mağaza kaydın oluşturuldu! E-posta doğrulamasına geçiliyor.", "success");
-      onRegistered(email.trim());
+      onRegistered(email.trim(), result?.verificationMessageSent !== false);
     } catch (err) {
       const info = apiErrorInfo(err);
       setError(info.message);
@@ -640,11 +672,14 @@ export function SellerRegisterScreen({
             minLength={8}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="En az 8 karakter, büyük/küçük harf, rakam ve sembol"
+            autoComplete="new-password"
+            aria-describedby="password-rules"
+            placeholder="Şifreni oluştur"
           />
+          <PasswordChecklist value={password} />
         </Field>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading}>
+        <Button type="submit" size="lg" className="w-full rounded-xl font-semibold" disabled={loading || !passwordChecks(password).every(rule => rule.ok)}>
           {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {loading ? "Mağaza kaydediliyor..." : "Üretici Kaydını Tamamla"}
         </Button>

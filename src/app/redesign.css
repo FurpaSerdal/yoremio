@@ -81,9 +81,6 @@
 .discovery-sidebar { min-width: 0; }
 .discovery-sidebar > div { border-radius: 16px; box-shadow: none; }
 .discovery-sidebar label, .discovery-sidebar select { font-size: 12px; }
-.product-detail-dialog { background: var(--background); }
-.product-detail-dialog > div:first-child { min-height: 70px; }
-.product-detail-dialog h2 { letter-spacing: -.025em; }
 
 /* Workspaces share a calm, consistent hierarchy. */
 .workspace-shell { background: #f5f6f1; }

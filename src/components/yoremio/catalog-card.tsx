@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Film, Heart, MapPin, ShieldCheck, Star } from "lucide-react";
 import type { ProductDto } from "@/lib/api";
 import { cn, formatPrice } from "@/lib/utils";
@@ -48,5 +49,21 @@ export function CatalogCard({ product, favorite, favoritesEnabled, selected = fa
 }
 
 export function CatalogSkeleton({ count = 8 }: { count?: number }) {
-  return <div className="catalog-grid" role="status" aria-label="Ürünler yükleniyor"><span className="sr-only">Ürünler yükleniyor</span>{Array.from({ length: count }, (_, index) => <div key={index} className={styles.skeleton} aria-hidden><div /><span /><span /><span /></div>)}</div>;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div role="status">
+      <p className={slow ? "mb-4 text-sm text-muted-foreground" : "sr-only"}>
+        {slow ? "İlk açılış biraz uzun sürebilir. Ürünler yükleniyor…" : "Ürünler yükleniyor"}
+      </p>
+      <div className="catalog-grid">
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} className={styles.skeleton} aria-hidden><div /><span /><span /><span /></div>
+        ))}
+      </div>
+    </div>
+  );
 }

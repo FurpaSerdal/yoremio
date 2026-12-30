@@ -351,7 +351,11 @@ Not: Kategori oluşturma/güncelleme/silme endpointleri `ADMIN` rolü ister. Sat
 1. Local/session storage içinde token var mı bakılır.
 2. Token varsa `GET /api/Auth/me` çağrılır.
 3. Başarılıysa kullanıcı state'i kurulur: `userId`, `email`, `role`, doğrulama durumları.
-4. Başarısızsa token temizlenir ve anonim state'e düşülür.
+4. HTTP 401 dönerse oturum bilgisi silinir. Geçici bağlantı hatalarında oturum bilgisi korunur.
+
+Alıcı kaydından sonra e-posta kodu beklenmeden giriş yapılır. Üretici kaydında doğrulama gerekliliğini `verification.requireConfirmedEmailForSellerLogin` belirler. Kayıt yanıtında `verificationMessageSent` değeri false ise kullanıcı doğrulama ekranından tekrar kod isteyebilir.
+
+Yorum, puan ve talep ekranları kullanıcı adı e-posta şeklindeyse “Yöremio üyesi” gösterir. Sohbet listesi karşı hesabın e-postasını döndürmez.
 
 `GET /api/Auth/me` response:
 
@@ -405,7 +409,11 @@ Liste response `data` formatı:
 
 ### 5.3 Ürün Detay
 
-Önerilen çağrı sırası:
+Paylaşılan ürün bağlantısı (`/?urun=123`) açıldığında `GET /api/Urun/{id}/vitrin` çağrılır.
+Yanıtta `data.urun` medya ve değerlendirme özetlerini, `data.benzerUrunler` ise aynı kategoriden veya aynı mağazadan en fazla dört farklı, stokta olan ürünü içerir. Yorum ve puan kayıtları ayrı istenir. Yayında olmayan ürün için HTTP 404 döner. Başarılı her vitrin isteği görüntülenme sayısını artırır.
+`POST /api/Talep` gönderiminde miktar 1 ile mevcut stok arasında olmalıdır. Geçersiz miktar HTTP 400 döndürür. Talep stok ayırmaz.
+
+Alternatif ayrıntılı çağrı sırası:
 
 1. `GET /api/Urun/{id}`
 2. `GET /api/Yorum/{urunId}` veya ürün DTO içindeki `yorumlar`

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ProductDialog } from "./product-dialog";
+import { useProductLink } from "./use-product-link";
 import * as signalR from "@microsoft/signalr";
 
 import {
@@ -100,6 +102,9 @@ type ConfirmModalState = {
 } | null;
 
 export function YoremioMarketplace() {
+  const productLinkState = useProductLink();
+  const [returnScreen, setReturnScreen] = useState<Screen>("home");
+  const returningToProduct = Boolean(productLinkState.selection);
   const [screen, setScreen] = useState<Screen>("home");
   const [authUser, setAuthUser] = useState<AuthState | null>(null);
   const [bootstrap, setBootstrap] = useState<AppBootstrapDto | null>(null);
@@ -120,8 +125,6 @@ export function YoremioMarketplace() {
     emptyProductsResult(1),
   );
   const [productsState, setProductsState] = useState<LoadState>("loading");
-  const [selectedProduct, setSelectedProduct] = useState<ProductDto | null>(null);
-  const [productDetailRequested, setProductDetailRequested] = useState(false);
   const [smartAlternatives, setSmartAlternatives] = useState<SmartAlternativesDto | null>(null);
   const [planliGonderimler, setPlanliGonderimler] = useState<PlanliGonderimDto[]>([]);
   const [ortakAlimlar, setOrtakAlimlar] = useState<OrtakAlimDto[]>([]);
@@ -268,29 +271,15 @@ export function YoremioMarketplace() {
 
   // Public bootstrap + categories + featured sellers + planned shipments + ortak alim
   const loadPublicBase = useCallback(async (deliveryCity?: string) => {
-    const [bootRes, sellerRes, shipRes, oaRes] = await Promise.allSettled([
-      yoremioApi.bootstrap(),
-      yoremioApi.featuredSellers(8),
-      yoremioApi.planliGonderimler({ hedefSehir: deliveryCity || undefined }),
-      yoremioApi.ortakAlimlar({ hedefSehir: deliveryCity || undefined }),
+    await Promise.allSettled([
+      yoremioApi.bootstrap().then(data => {
+        setBootstrap(data);
+        setCategories(data.categories ?? []);
+      }).catch(() => yoremioApi.categories().then(setCategories)),
+      yoremioApi.featuredSellers(8).then(setFeaturedSellers),
+      yoremioApi.planliGonderimler({ hedefSehir: deliveryCity || undefined }).then(setPlanliGonderimler),
+      yoremioApi.ortakAlimlar({ hedefSehir: deliveryCity || undefined }).then(result => setOrtakAlimlar(result.items)),
     ]);
-
-    if (bootRes.status === "fulfilled") setBootstrap(bootRes.value);
-    if (bootRes.status === "fulfilled" && bootRes.value.categories?.length) {
-      setCategories(bootRes.value.categories);
-    } else {
-      // Keep category browsing available if the rest of bootstrap fails.
-      await yoremioApi.categories().then(setCategories).catch(() => undefined);
-    }
-    if (sellerRes.status === "fulfilled") {
-      setFeaturedSellers(sellerRes.value);
-    }
-    if (shipRes.status === "fulfilled") {
-      setPlanliGonderimler(shipRes.value);
-    }
-    if (oaRes.status === "fulfilled") {
-      setOrtakAlimlar(oaRes.value.items);
-    }
   }, []);
 
   // Smart location-aware product discovery loader
@@ -327,12 +316,6 @@ export function YoremioMarketplace() {
       setProductsPage(discover.sonuclar);
       setSmartAlternatives(discover.alternatifler ?? null);
       setProductsState("idle");
-      setSelectedProduct((prev) => {
-        if (prev && discover.sonuclar.items.some((item) => item.id === prev.id)) {
-          return discover.sonuclar.items.find((item) => item.id === prev.id) ?? prev;
-        }
-        return discover.sonuclar.items[0] ?? null;
-      });
     } catch (error) {
       if (controller.signal.aborted) return;
       const info = apiErrorInfo(error);
@@ -519,18 +502,21 @@ export function YoremioMarketplace() {
         email: login.email,
         role: login.role,
         roles: login.roles,
-        emailConfirmed: true,
+        emailConfirmed: false,
       };
       storeSession(login, persistent);
       setAuthUser(session);
+      void yoremioApi.me(login.token).then(me => {
+        setAuthUser(current => current?.token === login.token ? { ...me, token: login.token } : current);
+      }).catch(() => undefined);
       await loadAuthenticatedData(session);
 
       if (!options?.silent) {
         showToast("Oturum açıldı, hoş geldin!", "success");
-        setScreen(dashboardScreenFor(session));
+        setScreen(returningToProduct ? returnScreen : dashboardScreenFor(session));
       }
     },
-    [loadAuthenticatedData, showToast],
+    [loadAuthenticatedData, showToast, returnScreen, returningToProduct],
   );
 
   // Initial session restore + email link verification check
@@ -538,7 +524,7 @@ export function YoremioMarketplace() {
     let active = true;
 
     const init = async () => {
-      await loadPublicBase();
+      void loadPublicBase();
 
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
@@ -569,8 +555,8 @@ export function YoremioMarketplace() {
         const restored: AuthState = { ...me, token: storedToken };
         setAuthUser(restored);
         await loadAuthenticatedData(restored);
-      } catch {
-        clearStoredSession();
+      } catch (error) {
+        if (active && apiErrorInfo(error).status === 401) clearStoredSession();
       }
     };
 
@@ -727,6 +713,7 @@ export function YoremioMarketplace() {
 
   const handleLogout = () => {
     clearStoredSession();
+    setPendingVerifyEmail("");
     setAuthUser(null);
     setFavorites([]);
     setRecommended([]);
@@ -808,11 +795,11 @@ export function YoremioMarketplace() {
     if (!authUser) {
       showToast("Talep oluşturmak için giriş yapmalısın.", "info");
       setScreen("login");
-      return;
+      return false;
     }
     if (!hasRole(authUser, "ALICI")) {
       showToast("Talep yalnızca alıcı hesaplarıyla oluşturulabilir.", "info");
-      return;
+      return false;
     }
 
     setActionStatus(`demand-${product.id}`);
@@ -825,9 +812,11 @@ export function YoremioMarketplace() {
       );
       setBuyerDemands((prev) => [created, ...prev]);
       showToast("Talebin üreticiye iletildi! Teklif geldiğinde bildirim alacaksın.", "success");
+      return true;
     } catch (err) {
       const info = apiErrorInfo(err);
       showToast(info.message, "error", info.traceId);
+      return false;
     } finally {
       setActionStatus(null);
     }
@@ -1372,7 +1361,6 @@ export function YoremioMarketplace() {
   };
 
   const navigate = (nextScreen: Screen, section?: "favorites" | "chat" | "demands") => {
-    if (nextScreen === "discover") setProductDetailRequested(false);
     if (section) {
       if (!authUser) { setScreen("login"); return; }
       if (section === "chat" && hasRole(authUser, "SATICI")) { setSellerTab("chat"); setScreen("seller"); return; }
@@ -1383,6 +1371,47 @@ export function YoremioMarketplace() {
 
   const modalLayer = (
     <>
+      {productLinkState.selection && ["home", "discover", "buyer", "seller"].includes(screen) && (
+        <ProductDialog
+          key={productLinkState.selection.id}
+          {...productLinkState.selection}
+          catalog={productsPage.items}
+          busy={actionStatus === "demand-" + productLinkState.selection.id}
+          guest={!authUser}
+          viewerId={authUser?.userId}
+          buyer={hasRole(authUser, "ALICI")}
+          demandEnabled={demandFlowEnabled}
+          chatEnabled={chatEnabled}
+          reviewsEnabled={reviewsEnabled || ratingsEnabled}
+          favoritesEnabled={favoritesEnabled}
+          favorites={favoriteIds}
+          stockAlerts={stockAlarmProductIds}
+          priceAlerts={priceAlarmProductIds}
+          following={followedSellerIds}
+          onClose={productLinkState.close}
+          onOpen={productLinkState.open}
+          onLogin={draft => {
+            productLinkState.save(draft);
+            setReturnScreen(screen);
+            setScreen("login");
+          }}
+          onDemand={handleCreateDemand}
+          onDemands={() => { productLinkState.close(); navigate("buyer", "demands"); }}
+          onStore={id => { productLinkState.close(); setStorefrontSellerId(id); }}
+          onReviews={product => { productLinkState.close(); void openReviewsForProduct(product); }}
+          onChat={product => {
+            productLinkState.close();
+            handleStartChatWithUser(product.saticiId, product.saticiMagazaAdi ?? undefined, {
+              urunId: product.id,
+              label: product.adi,
+            });
+          }}
+          onFavorite={handleToggleFavorite}
+          onFollow={handleToggleFollowSeller}
+          onStock={handleToggleStockAlarm}
+          onPrice={handleSavePriceAlert}
+        />
+      )}
       <ConfirmModal
         open={Boolean(confirmModal)}
         title={confirmModal?.title ?? ""}
@@ -1413,8 +1442,7 @@ export function YoremioMarketplace() {
         onClose={() => setStorefrontSellerId(null)}
         onSelectProduct={(product) => {
           setStorefrontSellerId(null);
-          setSelectedProduct(product);
-          setScreen("discover");
+          productLinkState.open(product);
         }}
         onStartChat={(saticiId) => {
           setStorefrontSellerId(null);
@@ -1513,11 +1541,7 @@ export function YoremioMarketplace() {
             setQuery(val);
             setPage(1);
           }}
-          onOpenProduct={(product) => {
-            setSelectedProduct(product);
-            setProductDetailRequested(true);
-            setScreen("discover");
-          }}
+          onOpenProduct={productLinkState.open}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
           onToggleFavorite={handleToggleFavorite}
           onOpenOpenMarketModal={!demandFlowEnabled ? undefined : () => {
@@ -1542,7 +1566,6 @@ export function YoremioMarketplace() {
     return (
       <>
         <DiscoveryScreen
-          initialDetailOpen={productDetailRequested}
           authUser={authUser}
           sellerProfile={sellerProfile}
           notificationUnreadCount={unreadCount}
@@ -1553,7 +1576,6 @@ export function YoremioMarketplace() {
           cities={bootstrap?.cities}
           productsPage={productsPage}
           productsState={productsState}
-          selectedProduct={selectedProduct}
           favoriteIds={favoriteIds}
           query={query}
           categoryId={categoryId}
@@ -1572,13 +1594,7 @@ export function YoremioMarketplace() {
           sort={sort}
           sortOptions={sortOptions}
           smartAlternatives={smartAlternatives}
-          priceAlarmProductIds={priceAlarmProductIds}
-          stockAlarmProductIds={stockAlarmProductIds}
-          followedSellerIds={followedSellerIds}
-          actionStatus={actionStatus}
-          demandFlowEnabled={demandFlowEnabled}
           favoritesEnabled={favoritesEnabled}
-          chatEnabled={chatEnabled}
           onQueryChange={(val) => {
             setQuery(val);
             setPage(1);
@@ -1640,9 +1656,8 @@ export function YoremioMarketplace() {
             setPage(1);
           }}
           onPageChange={setPage}
-          onSelectProduct={setSelectedProduct}
+          onSelectProduct={productLinkState.open}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
-          onCreateDemand={handleCreateDemand}
           onOpenOpenMarketModal={!demandFlowEnabled ? undefined : () => {
             if (!authUser) {
               showToast("Açık talep açmak için giriş yapmalısın.", "info");
@@ -1651,20 +1666,8 @@ export function YoremioMarketplace() {
             }
             setOpenMarketOpen(true);
           }}
-          onSavePriceAlert={handleSavePriceAlert}
-          onToggleStockAlarm={handleToggleStockAlarm}
-          onToggleFollowSeller={handleToggleFollowSeller}
           onJoinOrtakAlim={handleJoinOrtakAlim}
           onToggleFavorite={handleToggleFavorite}
-          onStartChat={(product) => {
-            if (product.saticiId) {
-              handleStartChatWithUser(product.saticiId, product.saticiMagazaAdi ?? undefined, {
-                urunId: product.id,
-                label: product.adi,
-              });
-            }
-          }}
-          onGoReviews={(product) => void openReviewsForProduct(product)}
           onClearFilters={handleClearFilters}
           onRetry={() => void loadProducts()}
           onNavigate={navigate}
@@ -1679,7 +1682,9 @@ export function YoremioMarketplace() {
     return (
       <>
         <LoginScreen
-          onBack={() => setScreen("home")}
+          initialEmail={pendingVerifyEmail}
+          returnToProduct={returningToProduct}
+          onBack={() => setScreen(returningToProduct ? returnScreen : "home")}
           onNavigate={navigate}
           onAuthComplete={handleAuthComplete}
           onNeedsVerification={(email) => {
@@ -1708,11 +1713,11 @@ export function YoremioMarketplace() {
         <BuyerRegisterScreen
           locations={bootstrap?.locations}
           cities={bootstrap?.cities}
-          onBack={() => setScreen("home")}
+          onBack={() => setScreen(returningToProduct ? returnScreen : "home")}
           onNavigate={navigate}
           onRegistered={(email) => {
             setPendingVerifyEmail(email);
-            setScreen("verify");
+            setScreen("login");
           }}
           showToast={showToast}
         />
@@ -1727,11 +1732,17 @@ export function YoremioMarketplace() {
         <SellerRegisterScreen
           locations={bootstrap?.locations}
           cities={bootstrap?.cities}
-          onBack={() => setScreen("home")}
+          onBack={() => setScreen(returningToProduct ? returnScreen : "home")}
           onNavigate={navigate}
-          onRegistered={(email) => {
+          onRegistered={(email, sent) => {
             setPendingVerifyEmail(email);
-            setScreen("verify");
+            if (bootstrap?.verification?.requireConfirmedEmailForSellerLogin === false) {
+              showToast("Mağazan hazır. Şifrenle giriş yapabilirsin.", "success");
+              setScreen("login");
+            } else {
+              showToast(sent ? "Mağazan kaydedildi. E-postanı doğrula." : "Mağazan kaydedildi ancak e-posta gönderilemedi. Yeni kod isteyebilirsin.", sent ? "success" : "error");
+              setScreen("verify");
+            }
           }}
           showToast={showToast}
         />
@@ -1746,7 +1757,7 @@ export function YoremioMarketplace() {
         <VerificationScreen
           initialEmail={pendingVerifyEmail}
           devVerificationInboxEnabled={devVerificationInboxEnabled}
-          onBack={() => setScreen("home")}
+          onBack={() => setScreen(returningToProduct ? returnScreen : "home")}
           onNavigate={navigate}
           showToast={showToast}
         />
@@ -1829,11 +1840,7 @@ export function YoremioMarketplace() {
           onLeaveOrtakAlim={handleLeaveOrtakAlim}
           onSuggestOrtakAlim={handleCreateOrtakAlim}
           onInspectDemand={(id) => setInspectedDemandId(id)}
-          onOpenProduct={(product) => {
-            setSelectedProduct(product);
-            setProductDetailRequested(true);
-            setScreen("discover");
-          }}
+          onOpenProduct={productLinkState.open}
           onOpenStorefront={(id) => setStorefrontSellerId(id)}
           onToggleFavorite={handleToggleFavorite}
           onSaveProfile={handleSaveBuyerProfile}

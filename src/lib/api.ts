@@ -10,7 +10,7 @@ export type ApiResponse<T> = {
   success: boolean;
   message: string;
   data: T;
-  errors?: Record<string, string[]> | null;
+  errors?: Record<string, string[]> | string | null;
   traceId?: string | null;
 };
 
@@ -789,15 +789,19 @@ async function request<T>(path: string, init: ApiRequestInit = {}) {
   }
 
   let response: Response;
-
+  const readTimeout = (!init.method || init.method === "GET") && typeof AbortSignal.timeout === "function"
+    ? AbortSignal.timeout(45000) : undefined;
+  const signal = init.signal && readTimeout && typeof AbortSignal.any === "function"
+    ? AbortSignal.any([init.signal, readTimeout]) : init.signal ?? readTimeout;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers,
+      signal,
     });
   } catch {
     throw new ApiClientError(
-      "API'ye ulasilamadi. Sunucu uyaniyor olabilir, birkac saniye sonra tekrar deneyin.",
+      readTimeout?.aborted ? "Yanıt gecikti. Lütfen tekrar dene." : "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.",
       0,
     );
   }
@@ -810,7 +814,7 @@ async function request<T>(path: string, init: ApiRequestInit = {}) {
       payload = JSON.parse(text) as ApiResponse<T> | ProblemDetails;
     } catch {
       throw new ApiClientError(
-        "API beklenmeyen bir cevap dondurdu.",
+        "Sunucudan yanıt alınamadı. Lütfen tekrar dene.",
         response.status,
       );
     }
@@ -818,11 +822,25 @@ async function request<T>(path: string, init: ApiRequestInit = {}) {
 
   if (!response.ok || (isApiResponse(payload) && payload.success === false)) {
     if (isApiResponse(payload)) {
+      // Older authentication endpoints return a single Turkish reason instead of field errors.
+      const reason = typeof payload.errors === "string" ? payload.errors : "";
+      if (path === "/api/Auth/login" && response.status === 401) {
+        const message = reason.includes("dogrulanmamis") ? "E-posta adresini doğrulaman gerekiyor."
+          : reason.includes("kilitlendi") ? "Çok fazla deneme yapıldı. Daha sonra tekrar dene."
+          : reason.includes("aktif degil") ? "Üretici hesabın aktif değil. Destek ekibiyle iletişime geç."
+          : "E-posta veya şifre hatalı.";
+        throw new ApiClientError(message, response.status, payload.traceId,
+          reason.includes("dogrulanmamis") ? { verification: [message] } : undefined);
+      }
       throw new ApiClientError(
-        payload.message ?? "Beklenmeyen bir hata olustu.",
+        path.startsWith("/api/Auth/register/") && reason.includes("kullanici adi")
+          ? "Bu kullanıcı adı alınmış. Başka bir ad seçebilirsin."
+          : path.startsWith("/api/Auth/register/") && response.status === 400 && reason
+            ? "Kayıt tamamlanamadı. Bilgilerini kontrol et veya hesabın varsa giriş yap."
+            : payload.message ?? "Beklenmeyen bir hata oluştu.",
         response.status,
         payload.traceId,
-        payload.errors,
+        typeof payload.errors === "string" ? undefined : payload.errors,
       );
     }
 
@@ -918,7 +936,7 @@ export const yoremioApi = {
       body: JSON.stringify(values),
     }),
   registerSeller: (values: RegisterSellerValues) =>
-    request<null>("/api/Auth/register/satici", {
+    request<{ verificationMessageSent?: boolean } | null>("/api/Auth/register/satici", {
       method: "POST",
       body: JSON.stringify(values),
     }),
@@ -1077,6 +1095,8 @@ export const yoremioApi = {
       method: "DELETE",
       token,
     }),
+  showcase: (id: number, signal: AbortSignal) =>
+    request<{ urun: ProductDto; benzerUrunler: ProductDto[] }>(`/api/Urun/${id}/vitrin`, { signal }),
   product: (id: number) => request<ProductDto>(`/api/Urun/${id}`),
   recommendedProducts: (token: string) =>
     request<ProductDto[]>("/api/Urun/onerilen", {
